@@ -46,6 +46,13 @@ collections:
         min: 0
         required: false
         hint: Deixe vazio para mostrar "Consulte o valor".
+      - name: precoGrande
+        label: Preço do tamanho maior, 20 fatias (R$)
+        widget: number
+        value_type: float
+        min: 0
+        required: false
+        hint: Só para bolos com dois tamanhos. Se preencher, o preço de cima passa a valer para 10 fatias.
       - { name: aPartirDe, label: Mostrar "a partir de" antes do preço, widget: boolean, default: false }
       - name: unidade
         label: Vendido por

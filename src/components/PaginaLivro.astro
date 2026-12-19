@@ -11,8 +11,8 @@ interface Props {
 
 const { pagina } = Astro.props;
 
-const mensagem = (nome: string) =>
-  `${site.mensagemPedido}: ${nome}.\nData desejada: \nEntrega ou retirada: `;
+const mensagem = (nome: string, doisTamanhos: boolean) =>
+  `${site.mensagemPedido}: ${nome}.\n${doisTamanhos ? 'Tamanho (10 ou 20 fatias): \n' : ''}Data desejada: \nEntrega ou retirada: `;
 const wa = linkWhatsApp(site.whatsapp, 'Olá, Boebel Bakery! Quero fazer uma encomenda.');
 
 // Cada categoria usa um adesivo do manual; quem não tem adesivo usa o gatinho.
@@ -96,15 +96,22 @@ const adesivos: Record<string, { src: string; w: number }> = {
                   </h4>
                   {p.data.descricao && <p class="desc">{p.data.descricao}</p>}
                   <p class="preco">
-                    {p.data.disponivel
-                      ? precoFormatado(p.data.preco, p.data.aPartirDe, p.data.unidade)
-                      : 'Indisponível no momento'}
+                    {!p.data.disponivel ? (
+                      'Indisponível no momento'
+                    ) : p.data.precoGrande !== undefined ? (
+                      <>
+                        <span class="tam">10 fatias: {precoFormatado(p.data.preco)}</span>
+                        <span class="tam">20 fatias: {precoFormatado(p.data.precoGrande)}</span>
+                      </>
+                    ) : (
+                      precoFormatado(p.data.preco, p.data.aPartirDe, p.data.unidade)
+                    )}
                   </p>
                 </div>
                 {p.data.disponivel && (
                   <a
                     class="mais"
-                    href={linkWhatsApp(site.whatsapp, mensagem(p.data.nome))}
+                    href={linkWhatsApp(site.whatsapp, mensagem(p.data.nome, p.data.precoGrande !== undefined))}
                     target="_blank"
                     rel="noopener"
                     aria-label={`Pedir ${p.data.nome} pelo WhatsApp`}
@@ -316,16 +323,16 @@ const adesivos: Record<string, { src: string; w: number }> = {
     font-size: 0.84rem;
     line-height: 1.4;
     opacity: 0.85;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
   .preco {
     margin-top: 2px;
     font-size: 0.88rem;
     font-weight: 600;
+  }
+  .tam {
+    display: inline-block;
+    margin-right: 12px;
+    white-space: nowrap;
   }
   .mais {
     display: grid;
@@ -388,8 +395,6 @@ const adesivos: Record<string, { src: string; w: number }> = {
       border-radius: 12px;
     }
     .desc {
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
       font-size: 0.8rem;
     }
     .nome {

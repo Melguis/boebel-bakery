@@ -1,12 +1,13 @@
 ---
-nome: Gato laranja
+nome: Gato laranja (chocolate com laranja)
 categoria: Bolos
-descricao: Pão de ló de chocolate molhado com licor de laranja e recheado com mousse de chocolate meio amargo e raspas de laranja.
-preco: 69
-aPartirDe: true
-unidade: bolo
+descricao: Pão de ló de chocolate molhado com licor de laranja e recheado com mousse de chocolate meio amargo e raspas de laranja. Contém álcool.
+preco: 205
+precoGrande: 320
+aPartirDe: false
+unidade: ''
 foto: ../../assets/produtos/Screenshot 2026-12-19 165438.png
 disponivel: true
 ordem: 11
-exemplo: true
+exemplo: false
 ---

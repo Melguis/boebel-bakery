@@ -14,6 +14,8 @@ const produtos = defineCollection({
       categoria: z.enum(['Bolos', 'Doces', 'Cookies', 'Pães']),
       descricao: z.preprocess(vazio, z.string().optional()),
       preco: z.preprocess(vazio, z.number().nonnegative().optional()),
+      // Só para bolos com dois tamanhos: "preco" vale para 10 fatias e este para 20.
+      precoGrande: z.preprocess(vazio, z.number().nonnegative().optional()),
       aPartirDe: z.boolean().default(false),
       unidade: z.preprocess(vazio, z.string().optional()),
       foto: z.preprocess(vazio, image().optional()),
