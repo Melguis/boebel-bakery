@@ -1,0 +1,72 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/newsreader/600-italic.css';
+import '../styles/global.css';
+import site from '../data/site.json';
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+}
+
+const {
+  titulo = 'Boebel Bakery: bolos, tortas, cookies e pães por encomenda em Brasília',
+  descricao = 'Bolos, tortas, cookies e pães artesanais feitos por encomenda em Brasília/DF e entorno. Veja o cardápio e peça pelo WhatsApp.',
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imagemSocial = new URL('/og.png', Astro.site).href;
+
+const dadosEstruturados = {
+  '@context': 'https://schema.org',
+  '@type': 'Bakery',
+  name: 'Boebel Bakery',
+  url: canonical,
+  image: imagemSocial,
+  telephone: `+${site.whatsapp}`,
+  areaServed: 'Brasília, DF',
+  sameAs: [`https://www.instagram.com/${site.instagram}/`],
+};
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <meta name="theme-color" content="#FCA4C4" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Boebel Bakery" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imagemSocial} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(dadosEstruturados)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body id="topo">
+    <a class="pular" href="#cardapio">Pular para o cardápio</a>
+    <slot />
+
+    <button class="pausar" type="button" aria-pressed="false" data-pausar>Pausar animações</button>
+
+    <script>
+      const botao = document.querySelector<HTMLButtonElement>('[data-pausar]');
+      botao?.addEventListener('click', () => {
+        const pausado = document.documentElement.toggleAttribute('data-pausado');
+        botao.setAttribute('aria-pressed', String(pausado));
+        botao.textContent = pausado ? 'Retomar animações' : 'Pausar animações';
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,78 @@
+---
+import site from '../data/site.json';
+import { linkWhatsApp, telefoneFormatado } from '../lib/util';
+
+const wa = linkWhatsApp(site.whatsapp, 'Olá, Boebel Bakery!');
+---
+
+<footer>
+  <div class="topo">
+    <div class="container dentro">
+      <img src="/marca/logo/horizontal-ameixa.svg" width="240" height="64" alt="Boebel Bakery" loading="lazy" />
+
+      <ul class="contatos">
+        <li>
+          <a href={`https://www.instagram.com/${site.instagram}/`} target="_blank" rel="noopener">
+            Instagram @{site.instagram}
+          </a>
+        </li>
+        <li>
+          <a href={wa} target="_blank" rel="noopener">WhatsApp {telefoneFormatado(site.whatsapp)}</a>
+        </li>
+        <li>{site.regiao}</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="faixa">
+    <p>Feito com <em>carinho</em> <img src="/marca/elementos/coracao.svg" width="16" height="16" alt="" /></p>
+  </div>
+</footer>
+
+<style>
+  .topo {
+    background: var(--chantilly);
+    color: var(--ameixa);
+    padding-block: clamp(48px, 7vw, 80px);
+  }
+  .dentro {
+    display: grid;
+    gap: 32px;
+    align-items: center;
+  }
+  .contatos {
+    display: grid;
+    gap: 8px;
+    font-weight: 500;
+  }
+  .contatos a {
+    display: inline-block;
+    padding-block: 6px;
+  }
+  .faixa {
+    background: var(--ameixa);
+    color: var(--nata);
+    padding-block: 20px;
+    text-align: center;
+  }
+  .faixa p {
+    max-width: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+  .faixa em {
+    color: var(--chantilly);
+  }
+  @media (min-width: 800px) {
+    .dentro {
+      grid-template-columns: auto 1fr;
+      justify-content: space-between;
+    }
+    .contatos {
+      justify-self: end;
+      text-align: right;
+    }
+  }
+</style>

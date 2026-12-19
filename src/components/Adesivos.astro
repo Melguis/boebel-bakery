@@ -1,0 +1,55 @@
+---
+const adesivos = [
+  { arquivo: 'bolo-de-festa', nome: 'Bolo de festa', giro: -6 },
+  { arquivo: 'cookies', nome: 'Cookies', giro: 4 },
+  { arquivo: 'pao-artesanal', nome: 'Pão artesanal', giro: -3 },
+  { arquivo: 'muito-obrigada', nome: 'Muito obrigada', giro: 5 },
+  { arquivo: 'volte-sempre', nome: 'Volte sempre', giro: -4 },
+];
+---
+
+<section class="adesivos secao">
+  <div class="container">
+    <h2>Um carinho em <em>cada pacote.</em></h2>
+    <p>Todo pedido sai da cozinha com um adesivo na embalagem.</p>
+
+    <ul class="fila">
+      {
+        adesivos.map((a) => (
+          <li style={`--giro:${a.giro}deg`}>
+            <img
+              src={`/marca/adesivos/${a.arquivo}.svg`}
+              width="140"
+              height="140"
+              alt={`Adesivo: ${a.nome}`}
+              loading="lazy"
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  em {
+    color: var(--morango);
+  }
+  .adesivos p {
+    margin-top: 16px;
+  }
+  .fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px clamp(12px, 3vw, 32px);
+    margin-top: clamp(32px, 5vw, 56px);
+  }
+  li {
+    rotate: var(--giro);
+  }
+  img {
+    width: clamp(96px, 16vw, 140px);
+    height: auto;
+    filter: drop-shadow(0 8px 10px rgba(72, 32, 90, 0.18));
+  }
+</style>

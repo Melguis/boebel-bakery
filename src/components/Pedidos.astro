@@ -1,0 +1,128 @@
+---
+import site from '../data/site.json';
+---
+
+<section class="secao pedidos" id="como-encomendar">
+  <div class="container">
+    <h2>Como <em>encomendar.</em></h2>
+
+    <ol class="passos">
+      <li>
+        <span class="num" aria-hidden="true">1</span>
+        <h3>Escolha no cardápio</h3>
+        <p>Veja os itens e toque no + para abrir a conversa com o produto já escolhido.</p>
+      </li>
+      <li>
+        <span class="num" aria-hidden="true">2</span>
+        <h3>Conte o que precisa</h3>
+        <p>Mande a data, a quantidade e se prefere receber em casa ou retirar.</p>
+      </li>
+      <li>
+        <span class="num" aria-hidden="true">3</span>
+        <h3>Confirme e receba</h3>
+        <p>Combinamos valor e pagamento. O pedido chega ou fica pronto no dia marcado.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="entrega" id="entrega-e-retirada">
+  <div class="container">
+    <h2>Entrega e <em>retirada.</em></h2>
+
+    <div class="paineis">
+      <div class="painel entregar">
+        <h3>Entrega</h3>
+        <p>{site.entrega}</p>
+      </div>
+      <div class="painel retirar">
+        <h3>Retirada</h3>
+        <p>{site.retirada}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pedidos {
+    padding-bottom: clamp(48px, 7vw, 80px);
+  }
+  em {
+    color: var(--morango);
+  }
+  .passos {
+    display: grid;
+    gap: 40px;
+    margin-top: clamp(32px, 5vw, 56px);
+  }
+  .passos li {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    justify-items: start;
+    padding-left: 40px;
+  }
+  /* um coração antes de cada número, inclusive o 1 */
+  .passos li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 22px;
+    width: 26px;
+    height: 26px;
+    background: url('/marca/elementos/coracao.svg') center / contain no-repeat;
+  }
+  .num {
+    font-family: var(--fonte-destaque);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 4.5rem;
+    line-height: 0.9;
+    color: var(--morango);
+  }
+  .passos h3 {
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+  }
+  .passos p {
+    max-width: 30ch;
+  }
+
+  .entrega {
+    padding-bottom: clamp(64px, 10vw, 120px);
+  }
+  .paineis {
+    display: grid;
+    gap: 16px;
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+  .painel {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: clamp(24px, 4vw, 40px);
+    border-radius: var(--raio-g);
+  }
+  .painel h3 {
+    font-size: 1.6rem;
+  }
+  .entregar {
+    background: var(--ameixa);
+    color: var(--nata);
+  }
+  .retirar {
+    background: var(--chantilly);
+    color: var(--ameixa);
+  }
+
+  @media (min-width: 800px) {
+    .passos {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px;
+    }
+    .paineis {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+  }
+</style>

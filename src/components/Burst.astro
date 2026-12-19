@@ -1,0 +1,48 @@
+---
+// Explosão pontuda que fica atrás das fotos (como no site de apresentação do designer).
+// Gerada por código: cada "seed" produz um desenho diferente, sempre o mesmo no build.
+interface Props {
+  cor: string;
+  pontas?: number;
+  seed?: number;
+}
+
+const { cor, pontas = 11, seed = 1 } = Astro.props;
+
+let estado = seed * 9301 + 49297;
+const aleatorio = () => {
+  estado = (estado * 9301 + 49297) % 233280;
+  return estado / 233280;
+};
+const f = (n: number) => n.toFixed(1);
+
+const passo = (Math.PI * 2) / pontas;
+const tips = Array.from({ length: pontas }, (_, i) => {
+  const angulo = i * passo + (aleatorio() - 0.5) * passo * 0.5;
+  const raio = 64 + aleatorio() * 36;
+  return { angulo, x: Math.cos(angulo) * raio, y: Math.sin(angulo) * raio };
+});
+
+let d = `M${f(tips[0].x)} ${f(tips[0].y)}`;
+for (let i = 0; i < pontas; i++) {
+  const a = tips[i];
+  const b = tips[(i + 1) % pontas];
+  const fim = i === pontas - 1 ? b.angulo + Math.PI * 2 : b.angulo;
+  const meio = (a.angulo + fim) / 2;
+  const raioControle = 6 + aleatorio() * 16;
+  d += `Q${f(Math.cos(meio) * raioControle)} ${f(Math.sin(meio) * raioControle)} ${f(b.x)} ${f(b.y)}`;
+}
+d += 'Z';
+---
+
+<svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
+  <path d={d} fill={cor}></path>
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>

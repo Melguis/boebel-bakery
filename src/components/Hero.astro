@@ -1,0 +1,137 @@
+---
+import site from '../data/site.json';
+import Burst from './Burst.astro';
+import { linkWhatsApp } from '../lib/util';
+
+const wa = linkWhatsApp(site.whatsapp, 'Olá, Boebel Bakery! Quero fazer uma encomenda.');
+---
+
+<section class="hero">
+  <svg class="mancha" viewBox="0 0 200 280" aria-hidden="true" focusable="false">
+    <path
+      fill="#FFF6F5"
+      d="M0 0H172C104 4 58 34 66 82C72 116 92 140 116 182C84 152 50 122 26 134C8 143 2 196 0 280Z"
+    ></path>
+  </svg>
+
+  <img class="coracao um flutua" src="/marca/elementos/coracao.svg" width="56" height="56" alt="" />
+  <img class="coracao dois flutua" src="/marca/elementos/coracao.svg" width="46" height="46" alt="" />
+
+  <div class="container grade">
+    <div class="texto">
+      <h1>Amor é deixar <em>a fatia maior</em> pra você.</h1>
+      <p class="lead">
+        Bolos, tortas, cookies e pães feitos com carinho, só por encomenda. {site.regiao}.
+      </p>
+      <div class="acoes">
+        <a class="btn btn-primario" href={wa} target="_blank" rel="noopener">Chamar no WhatsApp</a>
+        <a class="btn btn-claro" href="#cardapio">Ver cardápio</a>
+      </div>
+    </div>
+
+    <div class="cena" aria-hidden="true">
+      <div class="explosao"><Burst cor="#D73469" seed={4} pontas={12} /></div>
+      <img
+        class="gato espia"
+        src="/marca/gatinho/gatinho-ameixa.svg"
+        width="190"
+        height="191"
+        alt=""
+        fetchpriority="high"
+      />
+      <img class="brilho brilha" src="/marca/elementos/brilho.svg" width="88" height="88" alt="" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--chantilly);
+    color: var(--ameixa);
+  }
+  .mancha {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: clamp(80px, 11vw, 170px);
+    height: auto;
+    pointer-events: none;
+  }
+  .coracao {
+    position: absolute;
+    pointer-events: none;
+  }
+  .um {
+    bottom: 36%;
+    right: 6%;
+  }
+  .dois {
+    bottom: 8%;
+    left: 5%;
+  }
+  .grade {
+    position: relative;
+    display: grid;
+    gap: 40px;
+    align-items: center;
+    padding-block: clamp(56px, 9vw, 104px) clamp(56px, 8vw, 96px);
+  }
+  .texto {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+  .lead {
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem);
+    line-height: 1.5;
+    max-width: 40ch;
+  }
+  .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .cena {
+    position: relative;
+    width: min(78vw, 380px);
+    aspect-ratio: 1;
+    justify-self: center;
+  }
+  .explosao {
+    position: absolute;
+    inset: 0;
+  }
+  .gato {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 50%;
+    height: auto;
+    margin: -25% 0 0 -25%;
+  }
+  .brilho {
+    position: absolute;
+    right: -4%;
+    bottom: 2%;
+    width: 24%;
+    height: auto;
+  }
+
+  @media (min-width: 900px) {
+    .um {
+      top: 12%;
+      bottom: auto;
+    }
+    .grade {
+      grid-template-columns: 1.15fr 0.85fr;
+      min-height: min(720px, calc(100svh - var(--altura-cabecalho)));
+    }
+    .cena {
+      width: min(100%, 460px);
+    }
+  }
+</style>

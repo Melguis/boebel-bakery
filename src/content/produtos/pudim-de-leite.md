@@ -1,0 +1,10 @@
+---
+exemplo: true
+nome: Pudim de leite
+categoria: Doces
+descricao: Cremoso, sem furinhos e com calda de caramelo.
+preco: 55
+unidade: pudim
+disponivel: true
+ordem: 42
+---

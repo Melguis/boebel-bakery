@@ -1,0 +1,534 @@
+---
+import { getCollection } from 'astro:content';
+import site from '../data/site.json';
+import PaginaLivro from './PaginaLivro.astro';
+import { montarLivro } from '../lib/livro';
+
+const ordemCategorias = ['Bolos', 'Doces', 'Cookies', 'Pães'] as const;
+
+const produtos = (await getCollection('produtos')).sort(
+  (a, b) => a.data.ordem - b.data.ordem || a.data.nome.localeCompare(b.data.nome, 'pt-BR'),
+);
+const categorias = ordemCategorias.filter((c) => produtos.some((p) => p.data.categoria === c));
+const livro = montarLivro(produtos, categorias);
+---
+
+<section class="cardapio secao" id="cardapio">
+  <div class="container">
+    <div class="cabeca">
+      <div class="texto">
+        <h2>Nosso <em>cardápio.</em></h2>
+        <p>{site.avisoCardapio}</p>
+      </div>
+      <img class="gato" src="/marca/gatinho/gatinho-chantilly.svg" width="110" height="111" alt="" loading="lazy" />
+    </div>
+
+    <div
+      class="area"
+      data-area
+      role="region"
+      aria-roledescription="livro"
+      aria-label="Cardápio em formato de livro. Use os botões, as setas do teclado ou deslize para virar as páginas."
+    >
+      <div class="marcadores" role="group" aria-label="Ir para uma categoria">
+        {
+          categorias.map((c) => (
+            <button type="button" class="marcador" data-ir={c} aria-current="false">
+              {c}
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- Livro aberto, duas páginas (telas largas) -->
+      <div
+        class="livro livro-duplo"
+        data-livro="duplo"
+        data-estado="fechado"
+        data-max={livro.maxDuplo}
+        data-total={livro.totalDuplo}
+      >
+        <div class="folhas">
+          <div class="fundo" aria-hidden="true"></div>
+          {
+            livro.folhasDuplo.map((f, i) => (
+              <div class="folha" data-i={i}>
+                <div class="face frente">
+                  <PaginaLivro pagina={f.frente} />
+                </div>
+                <div class="face verso">{f.verso && <PaginaLivro pagina={f.verso} />}</div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Uma página por vez (celular) -->
+      <div class="livro livro-simples" data-livro="simples" data-max={livro.maxSimples} data-total={livro.totalSimples}>
+        <div class="folhas">
+          {
+            livro.folhasSimples.map((f, i) => (
+              <div class="folha" data-i={i}>
+                <div class="face frente">
+                  <PaginaLivro pagina={f.frente} />
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="controles">
+        <button type="button" class="seta" data-anterior aria-label="Página anterior" aria-disabled="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+            <path
+              d="M15 5l-7 7 7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+          </svg>
+        </button>
+        <p class="indicador" role="status" aria-live="polite" data-indicador>Capa</p>
+        <button type="button" class="seta" data-proxima aria-label="Próxima página" aria-disabled="false">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+            <path
+              d="M9 5l7 7-7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type Estado = { el: HTMLElement; folhas: HTMLElement[]; duplo: boolean; atual: number; max: number };
+
+  const area = document.querySelector<HTMLElement>('[data-area]');
+  if (area) iniciar(area);
+
+  function iniciar(area: HTMLElement) {
+    const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const largo = window.matchMedia('(min-width: 960px)');
+
+    const criar = (el: HTMLElement): Estado => ({
+      el,
+      folhas: Array.from(el.querySelectorAll<HTMLElement>('.folha')),
+      duplo: el.dataset.livro === 'duplo',
+      atual: 0,
+      max: Number(el.dataset.max),
+    });
+    const duplo = criar(area.querySelector<HTMLElement>('[data-livro="duplo"]')!);
+    const simples = criar(area.querySelector<HTMLElement>('[data-livro="simples"]')!);
+    let ativo = largo.matches ? duplo : simples;
+
+    const indicador = area.querySelector<HTMLElement>('[data-indicador]')!;
+    const anterior = area.querySelector<HTMLElement>('.seta[data-anterior]')!;
+    const proxima = area.querySelector<HTMLElement>('.seta[data-proxima]')!;
+    const marcadores = Array.from(area.querySelectorAll<HTMLElement>('[data-ir]'));
+
+    const pagina = (folha: HTMLElement | undefined, lado: 'frente' | 'verso') =>
+      folha?.querySelector<HTMLElement>(`.${lado} .pagina`) ?? null;
+
+    function visiveis(est: Estado): HTMLElement[] {
+      const lista = est.duplo
+        ? [pagina(est.folhas[est.atual - 1], 'verso'), pagina(est.folhas[est.atual], 'frente')]
+        : [pagina(est.folhas[est.atual], 'frente')];
+      return lista.filter((p): p is HTMLElement => p !== null);
+    }
+
+    function desenhar(est: Estado, animar: boolean) {
+      const n = est.folhas.length;
+      const mover = animar && !reduzido.matches;
+
+      // Folhas que trocam de lado, na ordem em que viram (ao voltar, a última virada volta primeiro).
+      const mudam = est.folhas
+        .map((f, i) => ({ f, i, virada: i < est.atual }))
+        .filter(({ f, virada }) => f.classList.contains('virada') !== virada);
+      if (mudam.length > 0 && !mudam[0].virada) mudam.reverse();
+
+      const finalZ = (i: number, virada: boolean) => String(virada ? i + 1 : n - i);
+
+      est.folhas.forEach((f, i) => {
+        if (!mudam.some((m) => m.f === f) && !f.dataset.t) f.style.zIndex = finalZ(i, i < est.atual);
+      });
+
+      mudam.forEach(({ f, i, virada }, k) => {
+        window.clearTimeout(Number(f.dataset.t));
+        const atraso = mover ? k * 0.12 : 0;
+        f.style.setProperty('--atraso', `${atraso}s`);
+        // durante a virada a folha fica acima das outras
+        f.style.zIndex = String(n + 2 + (virada ? n - i : i));
+        f.classList.toggle('virada', virada);
+        const terminar = () => {
+          f.style.zIndex = finalZ(i, virada);
+          f.style.removeProperty('--atraso');
+          delete f.dataset.t;
+        };
+        if (mover) f.dataset.t = String(window.setTimeout(terminar, 900 + atraso * 1000 + 60));
+        else terminar();
+      });
+
+      const vis = visiveis(est);
+      est.el.querySelectorAll<HTMLElement>('.pagina').forEach((p) => {
+        p.inert = !vis.includes(p);
+      });
+
+      if (est.duplo) est.el.dataset.estado = est.atual === 0 ? 'fechado' : 'aberto';
+
+      anterior.setAttribute('aria-disabled', String(est.atual <= 0));
+      proxima.setAttribute('aria-disabled', String(est.atual >= est.max));
+
+      const numeros = vis.map((p) => p.dataset.num).filter((v): v is string => Boolean(v));
+      const total = est.el.dataset.total;
+      if (numeros.length > 0) {
+        indicador.textContent = `${numeros.length > 1 ? 'Páginas' : 'Página'} ${numeros.join(' e ')} de ${total}`;
+      } else {
+        indicador.textContent = vis.some((p) => p.dataset.ordem === '-2') ? 'Capa' : 'Final';
+      }
+
+      const cats = vis.flatMap((p) => (p.dataset.cats ?? '').split(' ').filter(Boolean));
+      marcadores.forEach((m) => m.setAttribute('aria-current', String(cats.includes(m.dataset.ir ?? ''))));
+    }
+
+    function ir(destino: number, animar = true) {
+      const alvo = Math.max(0, Math.min(ativo.max, destino));
+      if (alvo === ativo.atual) return;
+      ativo.atual = alvo;
+      desenhar(ativo, animar);
+    }
+
+    // Em que "posição" do livro uma página aparece (no livro aberto, páginas do verso aparecem uma posição depois).
+    function posicaoDe(est: Estado, p: HTMLElement): number {
+      const folha = p.closest<HTMLElement>('.folha');
+      const i = folha ? est.folhas.indexOf(folha) : 0;
+      return est.duplo && p.closest('.verso') ? i + 1 : i;
+    }
+
+    area.addEventListener('click', (e) => {
+      const alvo = (e.target as HTMLElement).closest<HTMLElement>(
+        '[data-proxima],[data-anterior],[data-inicio],[data-ir]',
+      );
+      if (!alvo || !area.contains(alvo) || alvo.getAttribute('aria-disabled') === 'true') return;
+      if (alvo.hasAttribute('data-proxima')) ir(ativo.atual + 1);
+      else if (alvo.hasAttribute('data-anterior')) ir(ativo.atual - 1);
+      else if (alvo.hasAttribute('data-inicio')) ir(0);
+      else if (alvo.dataset.ir) {
+        const p = ativo.el.querySelector<HTMLElement>(`.pagina[data-cats~="${alvo.dataset.ir}"]`);
+        if (p) ir(posicaoDe(ativo, p));
+      }
+    });
+
+    area.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        ir(ativo.atual + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        ir(ativo.atual - 1);
+      }
+    });
+
+    // Deslizar o dedo para virar
+    let x0 = 0;
+    let y0 = 0;
+    let tocando = false;
+    area.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      tocando = true;
+      x0 = e.clientX;
+      y0 = e.clientY;
+    });
+    area.addEventListener('pointerup', (e) => {
+      if (!tocando) return;
+      tocando = false;
+      const dx = e.clientX - x0;
+      const dy = e.clientY - y0;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) ir(ativo.atual + (dx < 0 ? 1 : -1));
+    });
+    area.addEventListener('pointercancel', () => {
+      tocando = false;
+    });
+
+    // Ao cruzar o ponto de quebra (girar o tablet, por exemplo), continua no mesmo ponto do cardápio.
+    // As páginas de itens têm tamanhos diferentes em cada modo, então a busca é pelo produto, não pelo número.
+    largo.addEventListener('change', () => {
+      const vis = visiveis(ativo);
+      const ref = vis[vis.length - 1];
+      ativo = largo.matches ? duplo : simples;
+      let alvo: HTMLElement | null = null;
+      if (ref?.dataset.primeiro !== undefined) {
+        const n = Number(ref.dataset.primeiro);
+        alvo = Array.from(ativo.el.querySelectorAll<HTMLElement>('.pagina[data-primeiro]')).find(
+          (p) => Number(p.dataset.primeiro) <= n && n <= Number(p.dataset.ultimo),
+        ) ?? null;
+      } else if (ref && Number(ref.dataset.ordem) >= 999999) {
+        alvo = ativo.el.querySelector<HTMLElement>('.pagina.fim');
+      }
+      ativo.atual = Math.min(ativo.max, alvo ? posicaoDe(ativo, alvo) : 0);
+      desenhar(ativo, false);
+    });
+
+    desenhar(duplo, false);
+    desenhar(simples, false);
+  }
+</script>
+
+<style>
+  .cardapio {
+    --foco: var(--chantilly);
+    background-color: var(--ameixa);
+    background-image: url('/marca/elementos/estampa.svg');
+    background-size: 96px 96px;
+    color: var(--nata);
+    overflow: hidden;
+  }
+  .cabeca {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+  }
+  .texto {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+  }
+  .texto em {
+    color: var(--chantilly);
+  }
+  .gato {
+    display: none;
+  }
+  @media (min-width: 960px) {
+    .gato {
+      display: block;
+      width: 110px;
+      height: auto;
+      margin-right: 24px;
+    }
+  }
+
+  .area {
+    display: grid;
+    justify-items: center;
+    gap: 24px;
+    margin-top: clamp(28px, 4vw, 44px);
+    touch-action: pan-y;
+  }
+
+  /* Marcadores de categoria (abas do livro) */
+  .marcadores {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  @media (min-width: 480px) {
+    .marcador {
+      padding: 0 20px;
+    }
+    .marcadores {
+      gap: 8px;
+    }
+  }
+  .marcador {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--nata);
+    color: var(--ameixa);
+    font: 600 0.95rem/1 var(--fonte-texto);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .marcador:hover {
+    background: #fff;
+  }
+  .marcador[aria-current='true'] {
+    background: var(--chantilly);
+  }
+
+  /* Livro */
+  .livro {
+    position: relative;
+  }
+  .folhas {
+    display: grid;
+    perspective: 2600px;
+  }
+  .folha {
+    display: grid;
+    position: relative;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(0.45, 0.05, 0.25, 1) var(--atraso, 0s);
+  }
+  .face {
+    grid-area: 1 / 1;
+    position: relative;
+    overflow: hidden;
+    background: var(--nata);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .frente {
+    border-radius: 0 14px 14px 0;
+    box-shadow: 0 26px 40px -24px rgba(0, 0, 0, 0.6);
+  }
+  .verso {
+    transform: rotateY(180deg);
+    border-radius: 14px 0 0 14px;
+    box-shadow: 0 26px 40px -24px rgba(0, 0, 0, 0.6);
+  }
+  /* sombra da dobra, junto à lombada */
+  .frente::after,
+  .verso::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .frente::after {
+    background: linear-gradient(to right, rgba(33, 23, 35, 0.2), rgba(33, 23, 35, 0) 12%);
+  }
+  .verso::after {
+    background: linear-gradient(to left, rgba(33, 23, 35, 0.2), rgba(33, 23, 35, 0) 12%);
+  }
+
+  /* Duas páginas */
+  .livro-duplo {
+    --larg: clamp(380px, 40vw, 480px);
+    display: none;
+    width: calc(var(--larg) * 2);
+    transition: transform 0.9s cubic-bezier(0.45, 0.05, 0.25, 1);
+  }
+  .livro-duplo .folhas {
+    grid-template-columns: var(--larg) var(--larg);
+  }
+  .livro-duplo .folha,
+  .livro-duplo .fundo {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .livro-duplo .fundo {
+    background: var(--lavanda);
+    border-radius: 0 14px 14px 0;
+    box-shadow: 0 26px 40px -24px rgba(0, 0, 0, 0.6);
+  }
+  .livro-duplo .folha.virada {
+    transform: rotateY(-180deg);
+  }
+  /* livro fechado: a capa fica no meio da tela */
+  .livro-duplo[data-estado='fechado'] {
+    transform: translateX(calc(var(--larg) * -0.5));
+  }
+
+  /* Uma página */
+  .livro-simples {
+    width: min(100%, 400px);
+  }
+  .livro-simples .folhas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .livro-simples .folha {
+    grid-area: 1 / 1;
+    /* Voltando (folha desvirando): fica visível já no começo da animação. */
+    transition:
+      transform 0.7s cubic-bezier(0.45, 0.05, 0.25, 1) var(--atraso, 0s),
+      opacity 0.4s ease var(--atraso, 0s),
+      visibility 0s linear var(--atraso, 0s);
+  }
+  .livro-simples .frente {
+    border-radius: 14px;
+  }
+  .livro-simples .folha.virada {
+    transform: rotateY(-105deg);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    /* Avançando (folha virando): só some do mapa depois que a animação termina.
+       O atraso vem da variável --atraso, nunca de transition-delay inline, que zeraria o do visibility. */
+    transition:
+      transform 0.7s cubic-bezier(0.45, 0.05, 0.25, 1) var(--atraso, 0s),
+      opacity 0.5s ease calc(0.1s + var(--atraso, 0s)),
+      visibility 0s linear calc(0.7s + var(--atraso, 0s));
+  }
+
+  @media (min-width: 960px) {
+    .livro-duplo {
+      display: block;
+    }
+    .livro-simples {
+      display: none;
+    }
+  }
+
+  /* Controles */
+  .controles {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .seta {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--nata);
+    color: var(--ameixa);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .seta:hover {
+    background: #fff;
+  }
+  .seta[aria-disabled='true'] {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .indicador {
+    min-width: 15ch;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .livro-duplo,
+    .folha {
+      transition: none !important;
+    }
+  }
+
+  /* Sem JavaScript: as páginas aparecem numa lista, sem virar */
+  :global(html:not(.js)) .livro-duplo {
+    display: none !important;
+  }
+  :global(html:not(.js)) .livro-simples {
+    display: block;
+    width: min(100%, 440px);
+  }
+  :global(html:not(.js)) .livro-simples .folhas {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  :global(html:not(.js)) .marcadores,
+  :global(html:not(.js)) .controles,
+  :global(html:not(.js)) [data-proxima],
+  :global(html:not(.js)) [data-inicio] {
+    display: none;
+  }
+</style>

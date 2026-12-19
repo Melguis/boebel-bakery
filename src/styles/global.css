@@ -1,0 +1,240 @@
+/* Tokens da marca (Manual Boebel Bakery, p. 6 e 7) */
+:root {
+  --ameixa: #48205a;
+  --lavanda: #d8c2fa;
+  --chantilly: #fca4c4;
+  --morango: #d73469;
+  --nata: #fff6f5;
+  --cacau: #211723;
+  --ameixa-xadrez: #602c72;
+
+  --foco: var(--ameixa);
+  --gutter: clamp(16px, 5vw, 40px);
+  --raio-g: 32px;
+  --altura-cabecalho: 68px;
+
+  --fonte-texto: 'Inter Variable', Inter, system-ui, sans-serif;
+  --fonte-destaque: Newsreader, Georgia, 'Times New Roman', serif;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--altura-cabecalho) + 16px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--nata);
+  color: var(--ameixa);
+  font: 400 1.0625rem/1.6 var(--fonte-texto);
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.6rem, 1.4rem + 5.6vw, 5.2rem);
+}
+
+h2 {
+  font-size: clamp(2.1rem, 1.3rem + 3.2vw, 3.6rem);
+}
+
+/* Destaque da marca: Newsreader SemiBold Italic em uma expressão curta (Manual, p. 7) */
+em {
+  font-family: var(--fonte-destaque);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-size: 1.05em;
+}
+
+p {
+  text-wrap: pretty;
+  max-width: 62ch;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.secao {
+  padding-block: clamp(64px, 10vw, 120px);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pular {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  z-index: 100;
+  background: var(--ameixa);
+  color: var(--nata);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pular:focus {
+  top: 12px;
+}
+
+/* Botões */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  font: 600 1rem/1 var(--fonte-texto);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn-primario {
+  background: var(--morango);
+  color: #fff;
+}
+.btn-primario:hover {
+  background: #bf2a5c;
+}
+.btn-claro {
+  background: var(--nata);
+  color: var(--ameixa);
+}
+.btn-claro:hover {
+  background: #fff;
+}
+
+/* Movimento: poucos efeitos, todos pausáveis (botão) e desligados em "reduzir movimento" */
+@keyframes flutuar {
+  from {
+    transform: translateY(0) rotate(-6deg);
+  }
+  to {
+    transform: translateY(-12px) rotate(6deg);
+  }
+}
+@keyframes brilhar {
+  from {
+    transform: scale(1) rotate(0deg);
+  }
+  to {
+    transform: scale(1.14) rotate(14deg);
+  }
+}
+@keyframes espiar {
+  from {
+    transform: translateY(46px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-pausado]) .flutua {
+    animation: flutuar 4.6s ease-in-out infinite alternate;
+  }
+  html:not([data-pausado]) .brilha {
+    animation: brilhar 3.8s ease-in-out infinite alternate;
+  }
+  html:not([data-pausado]) .espia {
+    animation: espiar 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+.pausar {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 60;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ameixa);
+  color: var(--nata);
+  font: 600 0.875rem/1 var(--fonte-texto);
+  cursor: pointer;
+  box-shadow: 0 6px 18px -6px rgba(33, 23, 35, 0.5);
+}
+.pausar:focus-visible {
+  outline-color: var(--chantilly);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pausar {
+    display: none;
+  }
+}

@@ -1,0 +1,68 @@
+---
+import site from '../data/site.json';
+import { linkWhatsApp } from '../lib/util';
+
+const wa = linkWhatsApp(site.whatsapp, 'Olá, Boebel Bakery! Quero fazer uma encomenda.');
+---
+
+<header class="cabecalho">
+  <div class="container dentro">
+    <a class="marca" href="#topo">
+      <img src="/marca/logo/horizontal-ameixa.svg" width="150" height="40" alt="Boebel Bakery, início" />
+    </a>
+
+    <nav class="nav" aria-label="Principal">
+      <a href="#cardapio">Cardápio</a>
+      <a href="#como-encomendar">Como encomendar</a>
+      <a href="#entrega-e-retirada">Entrega e retirada</a>
+    </nav>
+
+    <a class="btn btn-primario compacto" href={wa} target="_blank" rel="noopener">Encomendar</a>
+  </div>
+</header>
+
+<style>
+  .cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--altura-cabecalho);
+    background: var(--nata);
+    border-bottom: 1px solid rgba(72, 32, 90, 0.1);
+  }
+  .dentro {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .marca {
+    display: block;
+    flex: none;
+  }
+  .nav {
+    display: none;
+    gap: 32px;
+    font-weight: 500;
+    font-size: 0.975rem;
+  }
+  .nav a {
+    text-decoration: none;
+    padding-block: 8px;
+  }
+  .nav a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .compacto {
+    min-height: 44px;
+    padding-inline: 22px;
+  }
+  @media (min-width: 860px) {
+    .nav {
+      display: flex;
+    }
+  }
+</style>

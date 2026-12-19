@@ -1,0 +1,87 @@
+# Painel de edição da Boebel Bakery (Sveltia CMS, compatível com a configuração do Decap CMS).
+# Abre em /admin. Cada alteração salva vira um commit no GitHub e o site republica sozinho.
+
+backend:
+  name: github
+  repo: TROCAR-USUARIO/TROCAR-REPOSITORIO # pendente: usuário/repositório real no GitHub
+  branch: main
+  # pendente: login da Bruna. Ver README, seção "Login do painel".
+  # base_url: https://TROCAR-WORKER.workers.dev
+
+locale: pt
+site_url: https://boebel-bakery.pages.dev # pendente: trocar pelo endereço real
+display_url: https://boebel-bakery.pages.dev
+logo_url: /marca/gatinho/gatinho-morango.svg
+publish_mode: simple
+
+# Fotos novas vão para a pasta de imagens do Astro, que as reduz e converte (WebP) no build.
+media_folder: src/assets/produtos
+public_folder: ../../assets/produtos
+
+collections:
+  - name: produtos
+    label: Cardápio
+    label_singular: produto
+    folder: src/content/produtos
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    summary: '{{nome}} ({{categoria}})'
+    media_folder: /src/assets/produtos
+    public_folder: ../../assets/produtos
+    fields:
+      - { name: nome, label: Nome do produto, widget: string }
+      - { name: categoria, label: Categoria, widget: select, options: [Bolos, Doces, Cookies, Pães] }
+      - name: descricao
+        label: Descrição
+        widget: text
+        required: false
+        hint: Uma ou duas frases curtas. Aparece embaixo do nome.
+      - name: preco
+        label: Preço (R$)
+        widget: number
+        value_type: float
+        min: 0
+        required: false
+        hint: Deixe vazio para mostrar "Consulte o valor".
+      - { name: aPartirDe, label: Mostrar "a partir de" antes do preço, widget: boolean, default: false }
+      - name: unidade
+        label: Vendido por
+        widget: string
+        required: false
+        hint: 'Exemplos: unidade, fatia, caixa com 6, kg. Aparece como "por unidade".'
+      - { name: foto, label: Foto, widget: image, required: false, hint: Sem foto, aparece um desenho da marca no lugar. }
+      - { name: disponivel, label: Disponível para encomenda, widget: boolean, default: true }
+      - name: ordem
+        label: Posição na lista
+        widget: number
+        value_type: int
+        default: 100
+        hint: Números menores aparecem primeiro.
+      - name: exemplo
+        label: Item de exemplo
+        widget: boolean
+        default: false
+        hint: Marque só para produtos de teste. Eles aparecem com a etiqueta "exemplo".
+
+  - name: configuracoes
+    label: Contatos e avisos
+    files:
+      - name: site
+        label: Contatos e textos do site
+        file: src/data/site.json
+        fields:
+          - name: whatsapp
+            label: WhatsApp (só números, com 55 e DDD)
+            widget: string
+            hint: 'Exemplo: 5561999999999'
+          - { name: instagram, label: Instagram (sem o @), widget: string }
+          - { name: regiao, label: Região atendida, widget: string }
+          - { name: avisoCardapio, label: Texto acima do cardápio, widget: text }
+          - { name: entrega, label: Texto da entrega, widget: text }
+          - { name: retirada, label: Texto da retirada, widget: text }
+          - name: mensagemPedido
+            label: Início da mensagem do WhatsApp
+            widget: string
+            hint: O nome do produto é acrescentado depois.

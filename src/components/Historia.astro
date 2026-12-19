@@ -1,0 +1,61 @@
+---
+// Texto adaptado da apresentação da marca. RASCUNHO: confirmar com a Bruna antes de publicar.
+---
+
+<section class="historia secao">
+  <div class="container grade">
+    <img
+      class="gato"
+      src="/marca/gatinho/gatinho-morango.svg"
+      width="190"
+      height="191"
+      alt="Gatinho da Boebel abraçando uma torta de morango com nata"
+      loading="lazy"
+    />
+    <div class="texto">
+      <h2>Um nome <em>de família.</em></h2>
+      <p>
+        Boebel é o sobrenome da Bruna. A marca nasceu de uma lembrança: o dia em que o pai dividiu uma fatia de torta
+        de morango com nata e deixou o pedaço maior para ela.
+      </p>
+      <p>Hoje é a Bruna quem prepara a torta, e quem serve a primeira fatia.</p>
+      <p class="recado">“Guardei esse pedaço pra você.”</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .historia {
+    background: var(--lavanda);
+    color: var(--ameixa);
+  }
+  .grade {
+    display: grid;
+    gap: 40px;
+    align-items: center;
+    justify-items: start;
+  }
+  .gato {
+    width: clamp(150px, 28vw, 260px);
+    height: auto;
+  }
+  .texto {
+    display: grid;
+    gap: 18px;
+  }
+  .recado {
+    margin-top: 8px;
+    font-family: var(--fonte-destaque);
+    font-style: italic;
+    font-weight: 600;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    line-height: 1.2;
+  }
+  @media (min-width: 800px) {
+    .grade {
+      grid-template-columns: auto 1fr;
+      gap: 80px;
+      justify-items: stretch;
+    }
+  }
+</style>

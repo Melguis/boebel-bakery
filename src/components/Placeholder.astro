@@ -1,0 +1,46 @@
+---
+// Foto provisória: usa as combinações de cor do site do designer, uma por categoria.
+// Troque pela foto real no painel (campo "Foto") e este desenho some sozinho.
+import Burst from './Burst.astro';
+
+interface Props {
+  categoria: 'Bolos' | 'Doces' | 'Cookies' | 'Pães';
+  seed?: number;
+}
+
+const { categoria, seed = 1 } = Astro.props;
+
+const esquemas = {
+  Bolos: { fundo: '#D8C2FA', explosao: '#D73469', coracao: '#FFF6F5' },
+  Doces: { fundo: '#D73469', explosao: '#FCA4C4', coracao: '#FFF6F5' },
+  Cookies: { fundo: '#FCA4C4', explosao: '#48205A', coracao: '#FFF6F5' },
+  Pães: { fundo: '#D8C2FA', explosao: '#FFF6F5', coracao: '#D73469' },
+};
+const e = esquemas[categoria];
+---
+
+<div class="ph" style={`background:${e.fundo}`} aria-hidden="true">
+  <div class="ph-explosao"><Burst cor={e.explosao} seed={seed} pontas={10} /></div>
+  <svg class="ph-coracao" viewBox="0 0 100 100" focusable="false">
+    <path fill={e.coracao} d="M49 88C-40 26 28-9 50 33C74-12 140 29 49 88"></path>
+  </svg>
+</div>
+
+<style>
+  .ph {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .ph-explosao {
+    position: absolute;
+    inset: -4%;
+  }
+  .ph-coracao {
+    position: absolute;
+    inset: 30%;
+    width: 40%;
+    height: 40%;
+  }
+</style>
