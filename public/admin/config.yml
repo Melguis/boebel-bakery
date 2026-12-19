@@ -9,8 +9,8 @@ backend:
   # base_url: https://TROCAR-WORKER.workers.dev
 
 locale: pt
-site_url: https://boebel-bakery.pages.dev # pendente: trocar pelo endereço real
-display_url: https://boebel-bakery.pages.dev
+site_url: https://boebel-bakery.boebel.workers.dev
+display_url: https://boebel-bakery.boebel.workers.dev
 logo_url: /marca/gatinho/gatinho-morango.svg
 publish_mode: simple
 
