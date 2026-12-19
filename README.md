@@ -27,9 +27,9 @@ As cores e fontes seguem o manual (Inter e Newsreader SemiBold Itálico, instala
 
 ## Como o cardápio-livro funciona
 
-O cardápio é um livro: capa, páginas por categoria e uma página final com o botão de WhatsApp. Em telas largas ele abre em duas páginas; no celular mostra uma página por vez. Troca de página com os botões, as setas do teclado, o dedo (deslizar) ou as abas de categoria.
+O cardápio é um livro: capa, páginas por categoria e uma página final com o botão de WhatsApp. Em telas largas ele abre em duas páginas; no tablet e no celular mostra uma página por vez. Troca de página com os botões, as setas do teclado, o dedo (deslizar) ou as abas de categoria.
 
-- Os produtos seguem em fila (Bolos, Doces, Cookies, Pães) e as páginas são divididas por igual: até 3 itens por página no desktop e até 2 no celular. Quando uma categoria começa no meio da página, ela ganha o próprio título ali. Categoria sem produto não aparece. Para mudar os limites: `POR_PAGINA_DUPLO` e `POR_PAGINA_SIMPLES` em `src/lib/livro.ts`.
+- Os produtos seguem em fila (Bolos, Doces, Cookies, Pães) e as páginas são divididas por igual: até 4 itens por página no desktop e no tablet e até 2 no celular. Quando uma categoria começa no meio da página, ela ganha o próprio título ali. Categoria sem produto não aparece. Para mudar os limites: `POR_PAGINA_DUPLO`, `POR_PAGINA_TABLET` e `POR_PAGINA_SIMPLES` em `src/lib/livro.ts`.
 - A Bruna não precisa fazer nada: ao salvar um produto no painel, o livro se reorganiza sozinho no próximo build.
 - O código fica em `src/components/Cardapio.astro` (livro e animação), `src/components/PaginaLivro.astro` (aparência de cada página) e `src/lib/livro.ts` (divisão em páginas).
 - Sem JavaScript as páginas aparecem uma embaixo da outra. Com "reduzir movimento" ativado no sistema, a página troca sem animação.

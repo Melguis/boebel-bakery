@@ -63,8 +63,23 @@ const livro = montarLivro(produtos, categorias);
         </div>
       </div>
 
+      <!-- Uma página por vez (tablet) -->
+      <div class="livro livro-simples tablet" data-livro="tablet" data-max={livro.maxTablet} data-total={livro.totalTablet}>
+        <div class="folhas">
+          {
+            livro.folhasTablet.map((f, i) => (
+              <div class="folha" data-i={i}>
+                <div class="face frente">
+                  <PaginaLivro pagina={f.frente} />
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
       <!-- Uma página por vez (celular) -->
-      <div class="livro livro-simples" data-livro="simples" data-max={livro.maxSimples} data-total={livro.totalSimples}>
+      <div class="livro livro-simples celular" data-livro="simples" data-max={livro.maxSimples} data-total={livro.totalSimples}>
         <div class="folhas">
           {
             livro.folhasSimples.map((f, i) => (
@@ -116,6 +131,8 @@ const livro = montarLivro(produtos, categorias);
   function iniciar(area: HTMLElement) {
     const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
     const largo = window.matchMedia('(min-width: 960px)');
+    // Mesma regra do CSS. A altura mínima deixa o celular deitado no modo de celular.
+    const medio = window.matchMedia('(min-width: 600px) and (max-width: 959.98px) and (min-height: 600px)');
 
     const criar = (el: HTMLElement): Estado => ({
       el,
@@ -126,7 +143,9 @@ const livro = montarLivro(produtos, categorias);
     });
     const duplo = criar(area.querySelector<HTMLElement>('[data-livro="duplo"]')!);
     const simples = criar(area.querySelector<HTMLElement>('[data-livro="simples"]')!);
-    let ativo = largo.matches ? duplo : simples;
+    const tablet = criar(area.querySelector<HTMLElement>('[data-livro="tablet"]')!);
+    const escolher = () => (largo.matches ? duplo : medio.matches ? tablet : simples);
+    let ativo = escolher();
 
     const indicador = area.querySelector<HTMLElement>('[data-indicador]')!;
     const anterior = area.querySelector<HTMLElement>('.seta[data-anterior]')!;
@@ -259,10 +278,12 @@ const livro = montarLivro(produtos, categorias);
 
     // Ao cruzar o ponto de quebra (girar o tablet, por exemplo), continua no mesmo ponto do cardápio.
     // As páginas de itens têm tamanhos diferentes em cada modo, então a busca é pelo produto, não pelo número.
-    largo.addEventListener('change', () => {
+    const trocarModo = () => {
+      const novo = escolher();
+      if (novo === ativo) return;
       const vis = visiveis(ativo);
       const ref = vis[vis.length - 1];
-      ativo = largo.matches ? duplo : simples;
+      ativo = novo;
       let alvo: HTMLElement | null = null;
       if (ref?.dataset.primeiro !== undefined) {
         const n = Number(ref.dataset.primeiro);
@@ -274,10 +295,13 @@ const livro = montarLivro(produtos, categorias);
       }
       ativo.atual = Math.min(ativo.max, alvo ? posicaoDe(ativo, alvo) : 0);
       desenhar(ativo, false);
-    });
+    };
+    largo.addEventListener('change', trocarModo);
+    medio.addEventListener('change', trocarModo);
 
-    desenhar(duplo, false);
-    desenhar(simples, false);
+    // O modo ativo por último, porque desenhar() também atualiza as setas e o indicador.
+    [duplo, tablet, simples].filter((e) => e !== ativo).forEach((e) => desenhar(e, false));
+    desenhar(ativo, false);
   }
 </script>
 
@@ -436,6 +460,10 @@ const livro = montarLivro(produtos, categorias);
   .livro-simples {
     width: min(100%, 400px);
   }
+  .livro-simples.tablet {
+    display: none;
+    width: min(100%, 520px);
+  }
   .livro-simples .folhas {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -461,6 +489,15 @@ const livro = montarLivro(produtos, categorias);
       transform 0.7s cubic-bezier(0.45, 0.05, 0.25, 1) var(--atraso, 0s),
       opacity 0.5s ease calc(0.1s + var(--atraso, 0s)),
       visibility 0s linear calc(0.7s + var(--atraso, 0s));
+  }
+
+  @media (min-width: 600px) and (max-width: 959.98px) and (min-height: 600px) {
+    .livro-simples.tablet {
+      display: block;
+    }
+    .livro-simples.celular {
+      display: none;
+    }
   }
 
   @media (min-width: 960px) {
@@ -513,6 +550,7 @@ const livro = montarLivro(produtos, categorias);
   }
 
   /* Sem JavaScript: as páginas aparecem numa lista, sem virar */
+  :global(html:not(.js)) .livro-simples.tablet,
   :global(html:not(.js)) .livro-duplo {
     display: none !important;
   }

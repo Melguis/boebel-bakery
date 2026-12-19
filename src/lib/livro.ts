@@ -13,8 +13,9 @@ export type Pagina =
 /** Uma folha tem frente (página da direita) e, no livro aberto, verso (página da esquerda). */
 export type Folha = { frente: Pagina; verso?: Pagina };
 
-/** Itens por página: 3 no livro aberto (telas largas) e 2 no celular, onde a página é mais estreita. */
-export const POR_PAGINA_DUPLO = 3;
+/** Itens por página: 4 no livro aberto (telas largas) e no tablet, 2 no celular, onde a página é mais estreita. */
+export const POR_PAGINA_DUPLO = 4;
+export const POR_PAGINA_TABLET = 4;
 export const POR_PAGINA_SIMPLES = 2;
 
 /** Ordem das páginas que não são de itens. O "final" sempre vem depois de qualquer página de itens. */
@@ -26,7 +27,7 @@ const ORDEM_FIM = 999999;
  */
 function paginar(fila: Produto[], porPagina: number): Pagina[] {
   const blocos: { grupos: Grupo[]; primeiro: number; ultimo: number }[] = [];
-  // Divide por igual: 16 itens com limite 3 viram 3,3,3,3,2,2 em vez de terminar numa página com 1 item só.
+  // Divide por igual: 13 itens com limite 4 viram 4,3,3,3 em vez de terminar numa página com 1 item só.
   const paginas = Math.ceil(fila.length / porPagina);
   const base = paginas ? Math.floor(fila.length / paginas) : 0;
   const sobra = paginas ? fila.length % paginas : 0;
@@ -64,17 +65,23 @@ export function montarLivro(produtos: Produto[], categorias: readonly string[]) 
   const folhasDuplo: Folha[] = [];
   for (let i = 0; i < duplo.length; i += 2) folhasDuplo.push({ frente: duplo[i], verso: duplo[i + 1] });
 
-  // Celular (uma página por vez): cada página é uma folha.
+  // Tablet e celular (uma página por vez): cada página é uma folha.
+  const emFolhas = (itens: Pagina[]): Folha[] => [capa, ...itens, fim].map((p) => ({ frente: p }));
+  const itensTablet = paginar(fila, POR_PAGINA_TABLET);
+  const folhasTablet = emFolhas(itensTablet);
   const itensSimples = paginar(fila, POR_PAGINA_SIMPLES);
-  const folhasSimples: Folha[] = [capa, ...itensSimples, fim].map((p) => ({ frente: p }));
+  const folhasSimples = emFolhas(itensSimples);
 
   return {
     totalDuplo: itensDuplo.length,
+    totalTablet: itensTablet.length,
     totalSimples: itensSimples.length,
     folhasDuplo,
+    folhasTablet,
     folhasSimples,
     // Quantas folhas podem ficar viradas. Se completamos com uma guarda, a última folha não vira.
     maxDuplo: precisaCompletar ? folhasDuplo.length - 1 : folhasDuplo.length,
+    maxTablet: folhasTablet.length - 1,
     maxSimples: folhasSimples.length - 1,
   };
 }
