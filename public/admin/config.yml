@@ -16,7 +16,8 @@ publish_mode: simple
 
 # Fotos novas vão para a pasta de imagens do Astro, que as reduz e converte (WebP) no build.
 media_folder: src/assets/produtos
-public_folder: ../../assets/produtos
+# O global precisa começar com "/". O caminho gravado nos produtos é o da coleção, mais abaixo.
+public_folder: /src/assets/produtos
 
 collections:
   - name: produtos
@@ -51,7 +52,7 @@ collections:
         widget: string
         required: false
         hint: 'Exemplos: unidade, fatia, caixa com 6, kg. Aparece como "por unidade".'
-      - { name: foto, label: Foto, widget: image, required: false, hint: Sem foto, aparece um desenho da marca no lugar. }
+      - { name: foto, label: Foto, widget: image, required: false, hint: "Sem foto, aparece um desenho da marca no lugar." }
       - { name: disponivel, label: Disponível para encomenda, widget: boolean, default: true }
       - name: ordem
         label: Posição na lista
