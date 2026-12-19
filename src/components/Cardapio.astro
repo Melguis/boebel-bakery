@@ -3,10 +3,11 @@ import { getCollection } from 'astro:content';
 import site from '../data/site.json';
 import PaginaLivro from './PaginaLivro.astro';
 import { montarLivro } from '../lib/livro';
+import { idCategoria } from '../lib/util';
 
-const ordemCategorias = ['Bolos', 'Doces', 'Cookies', 'Pães'] as const;
+const ordemCategorias = ['Bolos', 'Bolos alcoólicos', 'Doces', 'Cookies', 'Pães'] as const;
 
-const produtos = (await getCollection('produtos')).sort(
+const produtos = (await getCollection('produtos', (p) => p.data.mostrar)).sort(
   (a, b) => a.data.ordem - b.data.ordem || a.data.nome.localeCompare(b.data.nome, 'pt-BR'),
 );
 const categorias = ordemCategorias.filter((c) => produtos.some((p) => p.data.categoria === c));
@@ -33,7 +34,7 @@ const livro = montarLivro(produtos, categorias);
       <div class="marcadores" role="group" aria-label="Ir para uma categoria">
         {
           categorias.map((c) => (
-            <button type="button" class="marcador" data-ir={c} aria-current="false">
+            <button type="button" class="marcador" data-ir={idCategoria(c)} aria-current="false">
               {c}
             </button>
           ))

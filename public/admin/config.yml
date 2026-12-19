@@ -33,7 +33,7 @@ collections:
     public_folder: ../../assets/produtos
     fields:
       - { name: nome, label: Nome do produto, widget: string }
-      - { name: categoria, label: Categoria, widget: select, options: [Bolos, Doces, Cookies, Pães] }
+      - { name: categoria, label: Categoria, widget: select, options: [Bolos, Bolos alcoólicos, Doces, Cookies, Pães] }
       - name: descricao
         label: Descrição
         widget: text
@@ -61,6 +61,11 @@ collections:
         hint: 'Exemplos: unidade, fatia, caixa com 6, kg. Aparece como "por unidade".'
       - { name: foto, label: Foto, widget: image, required: false, hint: "Sem foto, aparece um desenho da marca no lugar." }
       - { name: disponivel, label: Disponível para encomenda, widget: boolean, default: true }
+      - name: mostrar
+        label: Mostrar no site
+        widget: boolean
+        default: true
+        hint: Desligue para esconder o produto do cardápio sem apagar o cadastro.
       - name: ordem
         label: Posição na lista
         widget: number

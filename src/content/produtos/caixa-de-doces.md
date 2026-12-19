@@ -7,5 +7,6 @@ preco: 60
 aPartirDe: true
 unidade: caixa
 disponivel: true
+mostrar: false
 ordem: 40
 ---

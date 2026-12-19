@@ -1,6 +1,6 @@
 ---
 nome: Gato laranja (chocolate com laranja)
-categoria: Bolos
+categoria: Bolos alcoólicos
 descricao: Pão de ló de chocolate molhado com licor de laranja e recheado com mousse de chocolate meio amargo e raspas de laranja. Contém álcool.
 preco: 205
 precoGrande: 320

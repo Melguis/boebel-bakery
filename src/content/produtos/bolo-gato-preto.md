@@ -1,6 +1,6 @@
 ---
 nome: Gato preto (floresta negra)
-categoria: Bolos
+categoria: Bolos alcoólicos
 descricao: Pão de ló de chocolate regado com kirsch, chantilly, cerejas frescas e raspas de chocolate. Contém álcool.
 preco: 230
 precoGrande: 365

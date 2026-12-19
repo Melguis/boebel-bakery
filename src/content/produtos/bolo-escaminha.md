@@ -1,6 +1,6 @@
 ---
 nome: Escaminha (piña colada)
-categoria: Bolos
+categoria: Bolos alcoólicos
 descricao: Pão de ló tradicional regado com rum, leite condensado e leite de coco, com chantilly, coco queimado e abacaxi. Contém álcool.
 preco: 195
 precoGrande: 305

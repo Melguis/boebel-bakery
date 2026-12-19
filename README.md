@@ -29,7 +29,7 @@ As cores e fontes seguem o manual (Inter e Newsreader SemiBold Itálico, instala
 
 O cardápio é um livro: capa, páginas por categoria e uma página final com o botão de WhatsApp. Em telas largas ele abre em duas páginas; no tablet e no celular mostra uma página por vez. Troca de página com os botões, as setas do teclado, o dedo (deslizar) ou as abas de categoria.
 
-- Os produtos seguem em fila (Bolos, Doces, Cookies, Pães) e as páginas são divididas por igual: até 4 itens por página no desktop e no tablet e até 2 no celular. Quando uma categoria começa no meio da página, ela ganha o próprio título ali. Categoria sem produto não aparece. Para mudar os limites: `POR_PAGINA_DUPLO`, `POR_PAGINA_TABLET` e `POR_PAGINA_SIMPLES` em `src/lib/livro.ts`.
+- Os produtos seguem em fila (Bolos, Bolos alcoólicos, Doces, Cookies, Pães) e as páginas são divididas por igual: até 4 itens por página no desktop e no tablet e até 2 no celular. Quando uma categoria começa no meio da página, ela ganha o próprio título ali. Categoria sem produto não aparece. Produto com "Mostrar no site" desligado no painel também não, mas o cadastro continua salvo. Para mudar os limites: `POR_PAGINA_DUPLO`, `POR_PAGINA_TABLET` e `POR_PAGINA_SIMPLES` em `src/lib/livro.ts`.
 - A Bruna não precisa fazer nada: ao salvar um produto no painel, o livro se reorganiza sozinho no próximo build.
 - O código fica em `src/components/Cardapio.astro` (livro e animação), `src/components/PaginaLivro.astro` (aparência de cada página) e `src/lib/livro.ts` (divisão em páginas).
 - Sem JavaScript as páginas aparecem uma embaixo da outra. Com "reduzir movimento" ativado no sistema, a página troca sem animação.
@@ -67,4 +67,4 @@ Também **não testei no navegador** o painel em si nem o envio de fotos por ele
 - Texto em Morango só aparece em fundo Nata e em tamanho grande (contraste 4,3:1). Botões usam branco sobre Morango (4,6:1). Sobre Chantilly e Lavanda, os títulos usam Ameixa.
 - O logo horizontal é o que o manual indica para cabeçalhos, mas a palavra BAKERY fica bem pequena no topo do site.
 - Animações (corações, brilho, gatinho) têm botão "Pausar animações" e ficam desligadas quando o sistema pede "reduzir movimento".
-- Categorias do cardápio (Bolos, Doces, Cookies, Pães) são fixas em `src/content.config.ts` e `public/admin/config.yml`. Para criar outra, mexer nos dois e em `ordemCategorias` em `Cardapio.astro`.
+- Categorias do cardápio (Bolos, Bolos alcoólicos, Doces, Cookies, Pães) são fixas em `src/content.config.ts` e `public/admin/config.yml`. Para criar outra, mexer nos dois e em `ordemCategorias` em `Cardapio.astro`.

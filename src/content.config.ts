@@ -11,7 +11,7 @@ const produtos = defineCollection({
     z.object({
       exemplo: z.boolean().default(false),
       nome: z.string().min(1),
-      categoria: z.enum(['Bolos', 'Doces', 'Cookies', 'Pães']),
+      categoria: z.enum(['Bolos', 'Bolos alcoólicos', 'Doces', 'Cookies', 'Pães']),
       descricao: z.preprocess(vazio, z.string().optional()),
       preco: z.preprocess(vazio, z.number().nonnegative().optional()),
       // Só para bolos com dois tamanhos: "preco" vale para 10 fatias e este para 20.
@@ -20,6 +20,8 @@ const produtos = defineCollection({
       unidade: z.preprocess(vazio, z.string().optional()),
       foto: z.preprocess(vazio, image().optional()),
       disponivel: z.boolean().default(true),
+      // false tira o produto do site sem apagar o cadastro
+      mostrar: z.boolean().default(true),
       ordem: z.number().default(100),
     }),
 });
