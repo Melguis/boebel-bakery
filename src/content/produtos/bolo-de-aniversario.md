@@ -7,6 +7,7 @@ aPartirDe: true
 unidade: bolo
 foto: ''
 disponivel: true
+mostrar: false
 ordem: 1
 exemplo: true
 ---
