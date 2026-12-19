@@ -1,11 +1,12 @@
 ---
-exemplo: true
-nome: Bolo de morango com chantilly
+nome: Maine Coon (Morango com Nata)
 categoria: Bolos
-descricao: Camadas de massa branca, chantilly e morangos frescos.
-preco: 150
+descricao: Pão-de-ló tradicional recheado com morangos frescos, nata batida e suspiros.
+preco: 180
 aPartirDe: true
-unidade: bolo
+unidade: ''
+foto: ''
 disponivel: true
 ordem: 20
+exemplo: true
 ---
