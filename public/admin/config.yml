@@ -3,7 +3,7 @@
 
 backend:
   name: github
-  repo: TROCAR-USUARIO/TROCAR-REPOSITORIO # pendente: usuário/repositório real no GitHub
+  repo: Melguis/boebel-bakery
   branch: main
   # pendente: login da Bruna. Ver README, seção "Login do painel".
   # base_url: https://TROCAR-WORKER.workers.dev
