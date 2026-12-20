@@ -8,6 +8,7 @@ aPartirDe: false
 unidade: ''
 foto: ../../assets/produtos/bolo-siames.png
 disponivel: true
+mostrar: true
 ordem: 2
 exemplo: false
 ---
