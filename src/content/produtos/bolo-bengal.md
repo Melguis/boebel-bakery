@@ -1,7 +1,7 @@
 ---
 nome: Bengal (Snickers)
 categoria: Bolos
-descricao: Pão de ló de chocolate recheado com amendoim torrado, caramelo cremoso e mousse de chocolate. Finalizado com chantilly de chocolate, bombons snickers e amendoim.
+descricao: Pão de ló de chocolate recheado com amendoim torrado, caramelo cremoso e mousse de chocolate. Finalizado com chantilly de chocolate, bombons snickers e amendoim torrado.
 preco: 190
 precoGrande: 290
 aPartirDe: false
