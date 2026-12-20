@@ -1,7 +1,7 @@
 ---
 nome: Siberiano (beijinho)
 categoria: Bolos
-descricao: Pão de ló tradicional molhado com leite de coco e recheado com beijinho cremoso com toque de cravo-da-índia. Finalizado com coco ralado.
+descricao: Pão de ló tradicional molhado com leite de coco e recheado com beijinho cremoso com toque de cravo-da-índia. Finalizado com chantilly e coco ralado.
 preco: 180
 precoGrande: 280
 aPartirDe: false
