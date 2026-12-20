@@ -7,7 +7,7 @@ precoGrande: 290
 aPartirDe: false
 unidade: ''
 foto: ../../assets/produtos/bolo-persa.png
-disponivel: false
+disponivel: true
 mostrar: true
 ordem: 5
 exemplo: false
