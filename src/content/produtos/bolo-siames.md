@@ -1,7 +1,7 @@
 ---
 nome: Siamês (tiramisù)
 categoria: Bolos
-descricao: Pão de ló de chocolate molhado com café, chantilly e pedaços de biscoito champanhe. Finalizado com chantilly, chocolate em pó e grãos de café.
+descricao: Pão de ló de chocolate molhado com café, chantilly e biscoito champanhe. Finalizado com chantilly, chocolate em pó e grãos de café.
 preco: 175
 precoGrande: 265
 aPartirDe: false
