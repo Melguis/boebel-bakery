@@ -1,11 +1,14 @@
 ---
-exemplo: true
-nome: Pão de leite
+nome: Stollen (pão doce alemão)
 categoria: Pães
-descricao: Macio e levemente doce, ótimo para o café de domingo.
-preco: 22
-unidade: pacote
+descricao: Pão natalino tradicional alemão. Massa macia e levemente doce, recheado com frutas cristalizadas molhadas no rum. Envolto em uma camada delicada de açúcar de confeiteiro.
+preco: 20
+precoGrande: null
+aPartirDe: false
+unidade: 5 unidades
+foto: ''
 disponivel: true
 mostrar: false
 ordem: 80
+exemplo: true
 ---
