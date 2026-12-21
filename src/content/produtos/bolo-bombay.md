@@ -1,7 +1,7 @@
 ---
 nome: Bombay (damasco e especiarias)
 categoria: bolos
-descricao: Pão de ló de especiarias molhado com chá preto e recheado com chantilly especiado, geleia de damasco e pedaços de damasco seco. Decorado canela em pau e anis-estrelado.
+descricao: Pão de ló de especiarias molhado com chá preto e recheado com chantilly aromático, geleia de damasco e pedaços de damasco seco. Decorado com chantily, canela em pau e anis-estrelado.
 preco: null
 precoGrande: null
 aPartirDe: false
