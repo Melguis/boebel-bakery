@@ -1,14 +1,13 @@
 ---
 nome: Gingerbread Cats (biscoitos de gengibre em formato de gato)
-categoria: Cookies
+categoria: cookies
 descricao: Biscoitos leves e crocantes carregados de especiarias (cravo, canela, noz-moscada e gengibre). Cortados em formato de gatinhos.
 preco: 20
-precoGrande: null
 aPartirDe: false
 unidade: Pacote com 10 unidades
 foto: ''
 disponivel: true
-mostrar: false
+mostrar: true
 ordem: 50
-exemplo: true
+exemplo: false
 ---

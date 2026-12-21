@@ -1,0 +1,366 @@
+---
+// Janela que mostra uma foto em tamanho grande. Qualquer botão com data-ampliar="id" a abre na
+// primeira foto com aquele id. Setas, teclado e o dedo passam por todas as fotos da lista.
+import type { FotoAmpliada } from '../lib/cardapio';
+
+interface Props {
+  fotos: FotoAmpliada[];
+}
+
+const { fotos } = Astro.props;
+// "<" escapado para que um texto do painel nunca feche a tag <script>.
+const json = JSON.stringify(fotos).replace(/</g, '\\u003c');
+---
+
+{
+  fotos.length > 0 && (
+    <dialog class="ampliar" aria-label="Foto ampliada" data-janela>
+      <script type="application/json" data-fotos set:html={json} />
+      <div class="palco" data-palco>
+        <img alt="" data-img draggable="false" />
+      </div>
+
+      <div class="barra">
+        <p class="conta" role="status" data-conta />
+        <button type="button" class="bot" data-zoom aria-pressed="false" aria-label="Aumentar ainda mais">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 20 20M8 10.5h5" />
+            <path class="mais" d="M10.5 8v5" />
+          </svg>
+        </button>
+        <button type="button" class="bot" data-fechar aria-label="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" class="bot passo antes" data-passo="-1" aria-label="Foto anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <button type="button" class="bot passo depois" data-passo="1" aria-label="Próxima foto">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+
+      <div class="ficha" data-ficha>
+        <h2 class="nome" data-nome />
+        <p class="desc" data-desc />
+        <p class="precos" data-precos />
+        <a class="btn btn-primario" target="_blank" rel="noopener" data-pedido>
+          Pedir pelo WhatsApp
+        </a>
+      </div>
+    </dialog>
+  )
+}
+
+<script>
+  import type { FotoAmpliada } from '../lib/cardapio';
+
+  const janela = document.querySelector<HTMLDialogElement>('[data-janela]');
+  if (janela) iniciar(janela);
+
+  function iniciar(janela: HTMLDialogElement) {
+    const pegar = <T extends HTMLElement>(nome: string) => janela.querySelector<T>(`[data-${nome}]`)!;
+    const fotos: FotoAmpliada[] = JSON.parse(pegar('fotos').textContent!);
+    const palco = pegar('palco');
+    const img = pegar<HTMLImageElement>('img');
+    const zoom = pegar('zoom');
+    const pedido = pegar<HTMLAnchorElement>('pedido');
+    let atual = 0;
+
+    const texto = (nome: string, valor = '') => {
+      const el = pegar(nome);
+      el.textContent = valor;
+      el.hidden = !valor;
+    };
+
+    /** x e y (de 0 a 1) dizem qual ponto da foto fica no centro. */
+    function ampliar(sim: boolean, x = 0.5, y = 0.5) {
+      palco.toggleAttribute('data-zoom-ativo', sim);
+      zoom.setAttribute('aria-pressed', String(sim));
+      zoom.setAttribute('aria-label', sim ? 'Voltar ao tamanho normal' : 'Aumentar ainda mais');
+      if (sim) {
+        palco.scrollLeft = x * palco.scrollWidth - palco.clientWidth / 2;
+        palco.scrollTop = y * palco.scrollHeight - palco.clientHeight / 2;
+      }
+    }
+
+    function mostrar(i: number) {
+      atual = (i + fotos.length) % fotos.length;
+      const f = fotos[atual];
+      ampliar(false);
+      // Tira a foto anterior já, para não aparecer com o nome da nova enquanto carrega.
+      img.removeAttribute('src');
+      img.width = f.largura;
+      img.height = f.altura;
+      img.alt = f.nome ?? 'Foto da Boebel Bakery';
+      img.src = f.src;
+      texto('nome', f.nome);
+      texto('desc', f.descricao);
+      texto('precos', f.precos?.join('\n'));
+      pedido.hidden = !f.pedido;
+      if (f.pedido) pedido.href = f.pedido;
+      pegar('ficha').hidden = !f.nome && !f.pedido;
+      pegar('conta').textContent = `${atual + 1} de ${fotos.length}`;
+      // Deixa as vizinhas prontas
+      for (const d of [1, -1]) new Image().src = fotos[(atual + d + fotos.length) % fotos.length].src;
+    }
+
+    janela.querySelectorAll<HTMLElement>('[data-passo]').forEach((b) => {
+      b.hidden = fotos.length < 2;
+      b.addEventListener('click', () => mostrar(atual + Number(b.dataset.passo)));
+    });
+
+    document.addEventListener('click', (e) => {
+      const botao = (e.target as Element).closest<HTMLElement>('[data-ampliar]');
+      if (!botao) return;
+      const i = fotos.findIndex((f) => f.id === botao.dataset.ampliar);
+      if (i < 0) return;
+      mostrar(i + Number(botao.dataset.foto ?? 0));
+      janela.showModal();
+    });
+
+    pegar('fechar').addEventListener('click', () => janela.close());
+    zoom.addEventListener('click', () => ampliar(!palco.hasAttribute('data-zoom-ativo')));
+
+    janela.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      mostrar(atual + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+
+    // No palco: toque ou clique aumenta e diminui; deslizar troca de foto; com a foto aumentada,
+    // o mouse arrasta (no toque, a rolagem do próprio navegador faz isso).
+    let inicio: { x: number; y: number; rolX: number; rolY: number } | null = null;
+    let dedos = 0;
+    let varios = false;
+    palco.addEventListener('pointerdown', (e) => {
+      dedos++;
+      if (dedos > 1) varios = true;
+      if (e.button !== 0) return;
+      inicio = { x: e.clientX, y: e.clientY, rolX: palco.scrollLeft, rolY: palco.scrollTop };
+    });
+    palco.addEventListener('pointermove', (e) => {
+      if (!inicio || e.pointerType !== 'mouse' || !palco.hasAttribute('data-zoom-ativo')) return;
+      palco.scrollLeft = inicio.rolX - (e.clientX - inicio.x);
+      palco.scrollTop = inicio.rolY - (e.clientY - inicio.y);
+    });
+    const soltar = () => {
+      dedos = Math.max(0, dedos - 1);
+      if (dedos === 0) varios = false;
+      inicio = null;
+    };
+    window.addEventListener('pointercancel', soltar);
+    window.addEventListener('pointerup', (e) => {
+      const de = inicio;
+      const pinca = varios;
+      soltar();
+      if (!de || pinca || !palco.contains(e.target as Node)) return;
+      const dx = e.clientX - de.x;
+      const dy = e.clientY - de.y;
+      const aumentada = palco.hasAttribute('data-zoom-ativo');
+      if (Math.hypot(dx, dy) < 8) {
+        if (e.target !== img) janela.close();
+        else if (aumentada) ampliar(false);
+        else {
+          const r = img.getBoundingClientRect();
+          ampliar(true, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+        }
+      } else if (!aumentada && fotos.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        mostrar(atual + (dx < 0 ? 1 : -1));
+      }
+    });
+  }
+</script>
+
+<style>
+  .ampliar {
+    --foco: var(--chantilly);
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: var(--cacau);
+    color: var(--nata);
+  }
+  .ampliar[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+  [hidden] {
+    display: none !important;
+  }
+
+  .palco {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    display: grid;
+    padding: 68px 16px 16px;
+    touch-action: pinch-zoom;
+    user-select: none;
+  }
+  .palco img {
+    place-self: center;
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    cursor: zoom-in;
+  }
+  /* Aumentada: a foto passa do palco e ele rola */
+  .palco[data-zoom-ativo] {
+    display: block;
+    padding: 0;
+    overflow: auto;
+    touch-action: pan-x pan-y pinch-zoom;
+    overscroll-behavior: contain;
+  }
+  .palco[data-zoom-ativo] img {
+    width: 220%;
+    height: 220%;
+    max-width: none;
+    cursor: zoom-out;
+  }
+
+  .barra {
+    position: absolute;
+    z-index: 1;
+    inset: 12px 12px auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .conta {
+    margin-right: auto;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--cacau);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .bot {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--nata);
+    color: var(--ameixa);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .bot:hover {
+    background: var(--chantilly);
+  }
+  .bot svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .bot[aria-pressed='true'] .mais {
+    display: none;
+  }
+
+  /* No celular as setas ficam logo acima da ficha */
+  .passo {
+    grid-row: 1;
+    grid-column: 1;
+    z-index: 1;
+    align-self: end;
+    margin: 12px;
+  }
+  .palco {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .antes {
+    justify-self: start;
+  }
+  .depois {
+    justify-self: end;
+  }
+
+  .ficha {
+    grid-row: 2;
+    grid-column: 1;
+    display: grid;
+    gap: 10px;
+    align-content: center;
+    justify-items: start;
+    max-height: 46dvh;
+    overflow-y: auto;
+    padding: 20px 20px 24px;
+    background: var(--nata);
+    color: var(--ameixa);
+    --foco: var(--ameixa);
+  }
+  .nome {
+    font-size: 1.5rem;
+  }
+  .desc {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .precos {
+    font-weight: 600;
+    white-space: pre-line;
+  }
+
+  @media (min-width: 860px) {
+    .ampliar[open] {
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .palco {
+      padding: 72px 84px 40px;
+    }
+    .barra {
+      inset: 16px 16px auto;
+    }
+    /* aqui estes dois ficam sobre a ficha, que também é nata */
+    .barra .bot {
+      background: var(--lavanda);
+    }
+    .barra .bot:hover {
+      background: var(--chantilly);
+    }
+    .passo {
+      align-self: center;
+      margin: 16px;
+    }
+    .ficha {
+      grid-row: 1;
+      grid-column: 2;
+      gap: 16px;
+      width: 360px;
+      max-height: none;
+      padding: 88px 32px 32px;
+    }
+    .nome {
+      font-size: 2rem;
+    }
+  }
+</style>

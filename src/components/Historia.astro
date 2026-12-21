@@ -1,5 +1,9 @@
 ---
-// Texto adaptado da apresentação da marca. RASCUNHO: confirmar com a Bruna antes de publicar.
+// O texto é editado no painel, em "Textos do site". Linha em branco separa os parágrafos.
+import textos from '../data/textos.json';
+import Titulo from './Titulo.astro';
+
+const { titulo, texto, recado } = textos.historia;
 ---
 
 <section class="historia secao">
@@ -13,13 +17,9 @@
       loading="lazy"
     />
     <div class="texto">
-      <h2>Um nome <em>de família.</em></h2>
-      <p>
-        Boebel é o sobrenome da Bruna. A marca nasceu de uma lembrança: o dia em que o pai dividiu uma fatia de torta
-        de morango com nata e deixou o pedaço maior para ela.
-      </p>
-      <p>Hoje é a Bruna quem prepara a torta, e quem serve a primeira fatia.</p>
-      <p class="recado">“Guardei esse pedaço pra você.”</p>
+      <h2><Titulo texto={titulo} /></h2>
+      {texto.split(/\n\s*\n/).map((p) => <p>{p}</p>)}
+      {recado && <p class="recado">{recado}</p>}
     </div>
   </div>
 </section>

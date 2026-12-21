@@ -22,11 +22,6 @@ export function precoFormatado(preco?: number, aPartirDe = false, unidade?: stri
   return `${aPartirDe ? 'a partir de ' : ''}${valor}${unidade ? ` por ${unidade}` : ''}`;
 }
 
-/** Nome da categoria sem espaços, para usar em atributos data-*. */
-export function idCategoria(categoria: string): string {
-  return categoria.replace(/\s+/g, '-');
-}
-
 /** Número estável a partir de um texto, para variar o desenho dos placeholders. */
 export function semente(texto: string): number {
   let h = 7;

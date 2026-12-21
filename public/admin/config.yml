@@ -14,75 +14,198 @@ display_url: https://boebel-bakery.boebel.workers.dev
 logo_url: /marca/gatinho/gatinho-morango.svg
 publish_mode: simple
 
+# Nomes de arquivo sem acento nem espaço
+slug:
+  encoding: ascii
+  clean_accents: true
+
 # Fotos novas vão para a pasta de imagens do Astro, que as reduz e converte (WebP) no build.
 media_folder: src/assets/produtos
 # O global precisa começar com "/". O caminho gravado nos produtos é o da coleção, mais abaixo.
 public_folder: /src/assets/produtos
 
+# Foto de celular é grande: o painel já diminui antes de enviar.
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 88
+          width: 2048
+          height: 2048
+  stock_assets:
+    providers: []
+
 collections:
   - name: produtos
-    label: Cardápio
+    label: Produtos
     label_singular: produto
+    description: Os itens do cardápio. Para mudar a ordem, clique em Reordenar e arraste.
     folder: src/content/produtos
     extension: md
     format: frontmatter
     create: true
+    identifier_field: nome
     slug: '{{slug}}'
-    summary: '{{nome}} ({{categoria}})'
+    summary: "{{nome}}{{mostrar | ternary('', ' (escondido do site)')}}"
+    thumbnail: foto
     media_folder: /src/assets/produtos
     public_folder: ../../assets/produtos
+    reorder:
+      key: ordem
+      group: categoria
+    view_groups:
+      groups:
+        - { name: categoria, label: Categoria, field: categoria }
+      default: categoria
+    view_filters:
+      - { label: Aparecem no site, field: mostrar, pattern: true }
+      - { label: Escondidos do site, field: mostrar, pattern: false }
     fields:
       - { name: nome, label: Nome do produto, widget: string }
-      - { name: categoria, label: Categoria, widget: select, options: [Bolos, Bolos alcoólicos, Doces, Cookies, Pães] }
+      - name: categoria
+        label: Categoria
+        widget: relation
+        collection: categorias
+        value_field: '{{slug}}'
+        display_fields: [nome]
+        hint: Dá para criar uma categoria nova por aqui mesmo.
+      - name: mostrar
+        label: Mostrar no site
+        widget: boolean
+        default: true
+        hint: Desligado, o produto some do cardápio e da galeria, mas o cadastro continua salvo aqui.
+      - name: disponivel
+        label: Disponível para encomenda
+        widget: boolean
+        default: true
+        hint: Desligado, o produto continua no cardápio com o aviso "Indisponível no momento".
       - name: descricao
         label: Descrição
         widget: text
         required: false
         hint: Uma ou duas frases curtas. Aparece embaixo do nome.
+      - name: foto
+        label: Foto principal
+        widget: image
+        choose_url: false
+        required: false
+        hint: Aparece no cardápio e na galeria. Sem foto, o cardápio mostra um desenho da marca no lugar.
+      - name: fotos
+        label: Mais fotos
+        widget: image
+        multiple: true
+        choose_url: false
+        required: false
+        hint: Outros ângulos, a fatia, detalhes. Aparecem ao ampliar a foto e na galeria.
       - name: preco
         label: Preço (R$)
         widget: number
         value_type: float
         min: 0
         required: false
-        hint: Deixe vazio para mostrar "Consulte o valor".
-      - name: precoGrande
-        label: Preço do tamanho maior, 20 fatias (R$)
-        widget: number
-        value_type: float
-        min: 0
+        hint: Vazio, aparece "Consulte o valor". Se o produto tem tamanhos, preencha só a lista de tamanhos.
+      - name: tamanhos
+        label: Tamanhos e preços
+        label_singular: tamanho
+        widget: list
         required: false
-        hint: Só para bolos com dois tamanhos. Se preencher, o preço de cima passa a valer para 10 fatias.
+        collapsed: auto
+        summary: '{{nome}}: R$ {{preco}}'
+        hint: Para produtos com mais de um tamanho. Quando preenchido, aparece no lugar do preço de cima.
+        fields:
+          - { name: nome, label: Tamanho, widget: string, hint: 'Exemplos: 10 fatias, Pequena, Serve 2 pessoas.' }
+          - { name: preco, label: Preço (R$), widget: number, value_type: float, min: 0, required: false }
       - { name: aPartirDe, label: Mostrar "a partir de" antes do preço, widget: boolean, default: false }
       - name: unidade
         label: Vendido por
         widget: string
         required: false
         hint: 'Exemplos: unidade, fatia, caixa com 6, kg. Aparece como "por unidade".'
-      - { name: foto, label: Foto, widget: image, required: false, hint: "Sem foto, aparece um desenho da marca no lugar." }
-      - { name: disponivel, label: Disponível para encomenda, widget: boolean, default: true }
-      - name: mostrar
-        label: Mostrar no site
-        widget: boolean
-        default: true
-        hint: Desligue para esconder o produto do cardápio sem apagar o cadastro.
-      - name: ordem
-        label: Posição na lista
-        widget: number
-        value_type: int
-        default: 100
-        hint: Números menores aparecem primeiro.
       - name: exemplo
         label: Item de exemplo
         widget: boolean
         default: false
         hint: Marque só para produtos de teste. Eles aparecem com a etiqueta "exemplo".
 
+  - name: categorias
+    label: Categorias
+    label_singular: categoria
+    description: Para mudar a ordem, clique em Reordenar. Para excluir, antes troque a categoria dos produtos dela.
+    folder: src/content/categorias
+    extension: md
+    format: frontmatter
+    create: true
+    identifier_field: nome
+    slug: '{{slug}}'
+    summary: "{{nome}}{{mostrar | ternary('', ' (escondida do site)')}}"
+    reorder:
+      key: ordem
+    fields:
+      - name: nome
+        label: Nome da categoria
+        widget: string
+        hint: 'Exemplos: Bolos, Biscoitos, Especial de Natal. Só aparece no site quando tiver algum produto.'
+      - name: mostrar
+        label: Mostrar no site
+        widget: boolean
+        default: true
+        hint: Desligado, a categoria inteira some do site com todos os produtos dela.
+      - name: desenho
+        label: Desenho no topo da página
+        widget: select
+        default: gatinho-morango
+        options:
+          - { label: Adesivo de bolo de festa, value: bolo-de-festa }
+          - { label: Adesivo de cookies, value: cookies }
+          - { label: Adesivo de pão artesanal, value: pao-artesanal }
+          - { label: Gatinho morango, value: gatinho-morango }
+          - { label: Gatinho ameixa, value: gatinho-ameixa }
+          - { label: Gatinho cacau, value: gatinho-cacau }
+          - { label: Gatinho chantilly, value: gatinho-chantilly }
+          - { label: Gatinho lavanda, value: gatinho-lavanda }
+          - { label: Sem desenho, value: nenhum }
+      - name: cor
+        label: Cor dos produtos sem foto
+        widget: select
+        default: lavanda
+        options:
+          - { label: Lavanda com morango, value: lavanda }
+          - { label: Lavanda com nata, value: nata }
+          - { label: Chantilly (rosa) com ameixa, value: chantilly }
+          - { label: Morango com chantilly, value: morango }
+          - { label: Ameixa (roxo) com chantilly, value: ameixa }
+
+  - name: galeria
+    label: Galeria
+    files:
+      - name: fotos
+        label: Fotos avulsas da galeria
+        file: src/content/galeria/fotos.json
+        media_folder: /src/assets/galeria
+        public_folder: ../../assets/galeria
+        fields:
+          - name: fotos
+            label: Fotos
+            label_singular: foto
+            widget: list
+            required: false
+            add_to_top: true
+            collapsed: auto
+            summary: '{{legenda}}'
+            thumbnail: foto
+            hint: As fotos dos produtos já entram na galeria sozinhas. Aqui vão as outras, como encomendas entregues e bastidores.
+            fields:
+              - { name: foto, label: Foto, widget: image, choose_url: false }
+              - { name: legenda, label: Legenda, widget: string, required: false }
+
   - name: configuracoes
-    label: Contatos e avisos
+    label: Textos e contatos
     files:
       - name: site
-        label: Contatos e textos do site
+        label: Contatos, entrega e avisos
         file: src/data/site.json
         fields:
           - name: whatsapp
@@ -98,3 +221,71 @@ collections:
             label: Início da mensagem do WhatsApp
             widget: string
             hint: O nome do produto é acrescentado depois.
+
+      - name: textos
+        label: Títulos e textos das seções
+        file: src/data/textos.json
+        fields:
+          - name: inicio
+            label: Começo da página
+            widget: object
+            fields:
+              - &titulo
+                name: titulo
+                label: Título
+                widget: string
+                hint: O trecho entre asteriscos sai na letra de destaque da marca.
+              - { name: texto, label: Texto, widget: text, hint: A região atendida é acrescentada no fim. }
+          - name: cardapio
+            label: Cardápio
+            widget: object
+            fields:
+              - *titulo
+          - name: fimCardapio
+            label: Última página do cardápio
+            widget: object
+            fields:
+              - *titulo
+              - &texto { name: texto, label: Texto, widget: text }
+          - name: galeria
+            label: Galeria
+            widget: object
+            fields:
+              - *titulo
+              - *texto
+              - { name: tituloOutras, label: Título das fotos avulsas, widget: string }
+          - name: encomendar
+            label: Como encomendar
+            widget: object
+            fields:
+              - *titulo
+              - name: passos
+                label: Passos
+                label_singular: passo
+                widget: list
+                min: 1
+                collapsed: auto
+                summary: '{{titulo}}'
+                fields:
+                  - { name: titulo, label: Título, widget: string }
+                  - *texto
+          - name: entrega
+            label: Entrega e retirada
+            widget: object
+            fields:
+              - *titulo
+          - name: historia
+            label: História da marca
+            widget: object
+            fields:
+              - &mostrar { name: mostrar, label: Mostrar esta seção, widget: boolean, default: true }
+              - *titulo
+              - { name: texto, label: Texto, widget: text, hint: Deixe uma linha em branco para separar os parágrafos. }
+              - { name: recado, label: Frase de destaque, widget: string, required: false }
+          - name: adesivos
+            label: Adesivos
+            widget: object
+            fields:
+              - *mostrar
+              - *titulo
+              - *texto

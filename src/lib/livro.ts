@@ -1,8 +1,6 @@
-import type { CollectionEntry } from 'astro:content';
+import type { Categoria, Produto } from './cardapio';
 
-export type Produto = CollectionEntry<'produtos'>;
-
-export type Grupo = { categoria: string; itens: Produto[]; continuacao: boolean };
+export type Grupo = { categoria: Categoria; itens: Produto[]; continuacao: boolean };
 
 export type Pagina =
   | { tipo: 'capa'; ordem: number }
@@ -37,11 +35,11 @@ function paginar(fila: Produto[], porPagina: number): Pagina[] {
     const grupos: Grupo[] = [];
     fila.slice(i, i + tamanho).forEach((p, j) => {
       const ultimo = grupos[grupos.length - 1];
-      if (ultimo && ultimo.categoria === p.data.categoria) ultimo.itens.push(p);
+      if (ultimo && ultimo.categoria.id === p.categoria.id) ultimo.itens.push(p);
       else {
         // continua da página anterior se o item logo antes (na fila) é da mesma categoria
-        const continuacao = j === 0 && i > 0 && fila[i - 1].data.categoria === p.data.categoria;
-        grupos.push({ categoria: p.data.categoria, itens: [p], continuacao });
+        const continuacao = j === 0 && i > 0 && fila[i - 1].categoria.id === p.categoria.id;
+        grupos.push({ categoria: p.categoria, itens: [p], continuacao });
       }
     });
     blocos.push({ grupos, primeiro: i, ultimo: i + tamanho - 1 });
@@ -51,8 +49,8 @@ function paginar(fila: Produto[], porPagina: number): Pagina[] {
   return blocos.map((b, i) => ({ tipo: 'itens', ordem: i, num: i + 1, total, ...b }));
 }
 
-export function montarLivro(produtos: Produto[], categorias: readonly string[]) {
-  const fila = categorias.flatMap((c) => produtos.filter((p) => p.data.categoria === c));
+export function montarLivro(produtos: Produto[], categorias: Categoria[]) {
+  const fila = categorias.flatMap((c) => produtos.filter((p) => p.categoria.id === c.id));
   const capa: Pagina = { tipo: 'capa', ordem: -2 };
   const fim: Pagina = { tipo: 'fim', ordem: ORDEM_FIM };
 

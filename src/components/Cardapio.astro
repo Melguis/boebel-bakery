@@ -1,24 +1,24 @@
 ---
-import { getCollection } from 'astro:content';
 import site from '../data/site.json';
+import textos from '../data/textos.json';
+import Ampliar from './Ampliar.astro';
 import PaginaLivro from './PaginaLivro.astro';
+import Titulo from './Titulo.astro';
+import { ampliarProduto, carregarCardapio } from '../lib/cardapio';
 import { montarLivro } from '../lib/livro';
-import { idCategoria } from '../lib/util';
 
-const ordemCategorias = ['Bolos', 'Bolos alcoólicos', 'Doces', 'Cookies', 'Pães'] as const;
-
-const produtos = (await getCollection('produtos', (p) => p.data.mostrar)).sort(
-  (a, b) => a.data.ordem - b.data.ordem || a.data.nome.localeCompare(b.data.nome, 'pt-BR'),
-);
-const categorias = ordemCategorias.filter((c) => produtos.some((p) => p.data.categoria === c));
+const { produtos, categorias } = await carregarCardapio();
 const livro = montarLivro(produtos, categorias);
+// As setas da janela de ampliar seguem a mesma ordem do livro.
+const naOrdem = categorias.flatMap((c) => produtos.filter((p) => p.categoria.id === c.id));
+const fotos = (await Promise.all(naOrdem.map(ampliarProduto))).flat();
 ---
 
 <section class="cardapio secao" id="cardapio">
   <div class="container">
     <div class="cabeca">
       <div class="texto">
-        <h2>Nosso <em>cardápio.</em></h2>
+        <h2><Titulo texto={textos.cardapio.titulo} /></h2>
         <p>{site.avisoCardapio}</p>
       </div>
       <img class="gato" src="/marca/gatinho/gatinho-chantilly.svg" width="110" height="111" alt="" loading="lazy" />
@@ -34,8 +34,8 @@ const livro = montarLivro(produtos, categorias);
       <div class="marcadores" role="group" aria-label="Ir para uma categoria">
         {
           categorias.map((c) => (
-            <button type="button" class="marcador" data-ir={idCategoria(c)} aria-current="false">
-              {c}
+            <button type="button" class="marcador" data-ir={c.id} aria-current="false">
+              {c.data.nome}
             </button>
           ))
         }
@@ -119,9 +119,13 @@ const livro = montarLivro(produtos, categorias);
           </svg>
         </button>
       </div>
+
+      {fotos.length > 0 && <a class="btn btn-claro" href="/galeria/">Ver galeria de fotos</a>}
     </div>
   </div>
 </section>
+
+<Ampliar fotos={fotos} />
 
 <script>
   type Estado = { el: HTMLElement; folhas: HTMLElement[]; duplo: boolean; atual: number; max: number };
@@ -326,7 +330,7 @@ const livro = montarLivro(produtos, categorias);
     gap: 16px;
     justify-items: start;
   }
-  .texto em {
+  .texto :global(em) {
     color: var(--chantilly);
   }
   .gato {

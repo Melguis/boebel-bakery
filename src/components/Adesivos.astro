@@ -1,4 +1,7 @@
 ---
+import textos from '../data/textos.json';
+import Titulo from './Titulo.astro';
+
 const adesivos = [
   { arquivo: 'bolo-de-festa', nome: 'Bolo de festa', giro: -6 },
   { arquivo: 'cookies', nome: 'Cookies', giro: 4 },
@@ -10,8 +13,8 @@ const adesivos = [
 
 <section class="adesivos secao">
   <div class="container">
-    <h2>Um carinho em <em>cada pacote.</em></h2>
-    <p>Todo pedido sai da cozinha com um adesivo na embalagem.</p>
+    <h2><Titulo texto={textos.adesivos.titulo} /></h2>
+    <p>{textos.adesivos.texto}</p>
 
     <ul class="fila">
       {
@@ -32,7 +35,7 @@ const adesivos = [
 </section>
 
 <style>
-  em {
+  h2 :global(em) {
     color: var(--morango);
   }
   .adesivos p {

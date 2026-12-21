@@ -1,9 +1,12 @@
 ---
 nome: Siberiano (beijinho)
-categoria: Bolos
+categoria: bolos
 descricao: Pão de ló tradicional molhado com leite de coco e recheado com beijinho cremoso com toque de cravo-da-índia. Finalizado com chantilly, beijinhos e coco ralado.
-preco: 180
-precoGrande: 280
+tamanhos:
+  - nome: 10 fatias
+    preco: 180
+  - nome: 20 fatias
+    preco: 280
 aPartirDe: false
 unidade: ''
 foto: ../../assets/produtos/bolo-siberiano.png

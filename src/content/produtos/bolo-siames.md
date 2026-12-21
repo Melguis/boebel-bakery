@@ -1,9 +1,12 @@
 ---
 nome: Siamês (tiramisù)
-categoria: Bolos
+categoria: bolos
 descricao: Pão de ló de chocolate molhado com café e recheado com chantilly, chocolate em pó e biscoito champanhe. Finalizado com chantilly, chocolate em pó e grãos de café.
-preco: 175
-precoGrande: 265
+tamanhos:
+  - nome: 10 fatias
+    preco: 175
+  - nome: 20 fatias
+    preco: 265
 aPartirDe: false
 unidade: ''
 foto: ../../assets/produtos/bolo-siames.png

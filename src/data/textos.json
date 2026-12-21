@@ -1,0 +1,49 @@
+{
+  "inicio": {
+    "titulo": "Amor é deixar *a fatia maior* pra você.",
+    "texto": "Bolos, tortas, cookies e pães feitos com carinho, só por encomenda."
+  },
+  "cardapio": {
+    "titulo": "Nosso *cardápio.*"
+  },
+  "fimCardapio": {
+    "titulo": "Vamos *conversar?*",
+    "texto": "Conte para quem é o doce, a data e o tamanho. O resto a gente combina pelo WhatsApp."
+  },
+  "galeria": {
+    "titulo": "Nossa *galeria.*",
+    "texto": "Toque em uma foto para ver em tamanho maior.",
+    "tituloOutras": "Mais *fotos.*"
+  },
+  "encomendar": {
+    "titulo": "Como *encomendar.*",
+    "passos": [
+      {
+        "titulo": "Escolha no cardápio",
+        "texto": "Veja os itens e toque no + para abrir a conversa com o produto já escolhido."
+      },
+      {
+        "titulo": "Conte o que precisa",
+        "texto": "Mande a data, a quantidade e se prefere receber em casa ou retirar."
+      },
+      {
+        "titulo": "Confirme e receba",
+        "texto": "Combinamos valor e pagamento. O pedido chega ou fica pronto no dia marcado."
+      }
+    ]
+  },
+  "entrega": {
+    "titulo": "Entrega e *retirada.*"
+  },
+  "historia": {
+    "mostrar": true,
+    "titulo": "Um nome *de família.*",
+    "texto": "Boebel é o sobrenome da Bruna. A marca nasceu de uma lembrança: o dia em que o pai dividiu uma fatia de torta de morango com nata e deixou o pedaço maior para ela.\n\nHoje é a Bruna quem prepara a torta, e quem serve a primeira fatia.",
+    "recado": "“Guardei esse pedaço pra você.”"
+  },
+  "adesivos": {
+    "mostrar": true,
+    "titulo": "Um carinho em *cada pacote.*",
+    "texto": "Todo pedido sai da cozinha com um adesivo na embalagem."
+  }
+}

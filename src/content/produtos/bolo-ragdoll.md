@@ -1,9 +1,12 @@
 ---
 nome: Ragdoll (brigadeiro de nozes)
-categoria: Bolos
+categoria: bolos
 descricao: Pão de ló tradicional recheado com brigadeiro cremoso de nozes. Decorado com chantilly e nozes douradas.
-preco: 185
-precoGrande: 285
+tamanhos:
+  - nome: 10 fatias
+    preco: 185
+  - nome: 20 fatias
+    preco: 285
 aPartirDe: false
 unidade: ''
 foto: ../../assets/produtos/bolo-ragdoll.png

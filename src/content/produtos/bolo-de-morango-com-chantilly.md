@@ -1,9 +1,12 @@
 ---
 nome: Maine Coon (Morango com Nata)
-categoria: Bolos
+categoria: bolos
 descricao: Pão-de-ló tradicional recheado com morangos frescos e nata batida. Decorado com suspiros e morangos.
-preco: 180
-precoGrande: 280
+tamanhos:
+  - nome: 10 fatias
+    preco: 180
+  - nome: 20 fatias
+    preco: 280
 aPartirDe: false
 unidade: ''
 foto: ../../assets/produtos/bolo-maine-coon.png

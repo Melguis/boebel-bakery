@@ -1,23 +1,23 @@
 ---
-// Foto provisória: usa as combinações de cor do site do designer, uma por categoria.
+// Foto provisória: usa as combinações de cor do site do designer, escolhida em cada categoria no painel.
 // Troque pela foto real no painel (campo "Foto") e este desenho some sozinho.
 import Burst from './Burst.astro';
 
 interface Props {
-  categoria: 'Bolos' | 'Bolos alcoólicos' | 'Doces' | 'Cookies' | 'Pães';
+  cor?: string;
   seed?: number;
 }
 
-const { categoria, seed = 1 } = Astro.props;
+const { cor = 'lavanda', seed = 1 } = Astro.props;
 
-const esquemas = {
-  Bolos: { fundo: '#D8C2FA', explosao: '#D73469', coracao: '#FFF6F5' },
-  'Bolos alcoólicos': { fundo: '#48205A', explosao: '#FCA4C4', coracao: '#D73469' },
-  Doces: { fundo: '#D73469', explosao: '#FCA4C4', coracao: '#FFF6F5' },
-  Cookies: { fundo: '#FCA4C4', explosao: '#48205A', coracao: '#FFF6F5' },
-  Pães: { fundo: '#D8C2FA', explosao: '#FFF6F5', coracao: '#D73469' },
+const esquemas: Record<string, { fundo: string; explosao: string; coracao: string }> = {
+  lavanda: { fundo: '#D8C2FA', explosao: '#D73469', coracao: '#FFF6F5' },
+  ameixa: { fundo: '#48205A', explosao: '#FCA4C4', coracao: '#D73469' },
+  morango: { fundo: '#D73469', explosao: '#FCA4C4', coracao: '#FFF6F5' },
+  chantilly: { fundo: '#FCA4C4', explosao: '#48205A', coracao: '#FFF6F5' },
+  nata: { fundo: '#D8C2FA', explosao: '#FFF6F5', coracao: '#D73469' },
 };
-const e = esquemas[categoria];
+const e = esquemas[cor] ?? esquemas.lavanda;
 ---
 
 <div class="ph" style={`background:${e.fundo}`} aria-hidden="true">

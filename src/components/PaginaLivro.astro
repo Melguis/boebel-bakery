@@ -1,8 +1,11 @@
 ---
 import { Image } from 'astro:assets';
 import site from '../data/site.json';
+import textos from '../data/textos.json';
 import Placeholder from './Placeholder.astro';
-import { idCategoria, linkWhatsApp, precoFormatado, semente } from '../lib/util';
+import Titulo from './Titulo.astro';
+import { desenhoDe, fotosDe, linhasDePreco, linkPedido } from '../lib/cardapio';
+import { linkWhatsApp, semente } from '../lib/util';
 import type { Pagina } from '../lib/livro';
 
 interface Props {
@@ -11,18 +14,7 @@ interface Props {
 
 const { pagina } = Astro.props;
 
-const mensagem = (nome: string, doisTamanhos: boolean) =>
-  `${site.mensagemPedido}: ${nome}.\n${doisTamanhos ? 'Tamanho (10 ou 20 fatias): \n' : ''}Data desejada: \nEntrega ou retirada: `;
 const wa = linkWhatsApp(site.whatsapp, 'Olá, Boebel Bakery! Quero fazer uma encomenda.');
-
-// Cada categoria usa um adesivo do manual; quem não tem adesivo usa o gatinho.
-const adesivos: Record<string, { src: string; w: number }> = {
-  Bolos: { src: '/marca/adesivos/bolo-de-festa.svg', w: 92 },
-  'Bolos alcoólicos': { src: '/marca/gatinho/gatinho-ameixa.svg', w: 72 },
-  Cookies: { src: '/marca/adesivos/cookies.svg', w: 92 },
-  Pães: { src: '/marca/adesivos/pao-artesanal.svg', w: 92 },
-  Doces: { src: '/marca/gatinho/gatinho-morango.svg', w: 72 },
-};
 ---
 
 {
@@ -53,27 +45,27 @@ const adesivos: Record<string, { src: string; w: number }> = {
     <article
       class="pagina itens"
       data-ordem={pagina.ordem}
-      data-cats={pagina.grupos.map((g) => idCategoria(g.categoria)).join(' ')}
+      data-cats={pagina.grupos.map((g) => g.categoria.id).join(' ')}
       data-num={pagina.num}
       data-primeiro={pagina.primeiro}
       data-ultimo={pagina.ultimo}
-      aria-label={`${pagina.grupos.map((g) => g.categoria).join(' e ')}, página ${pagina.num} de ${pagina.total}`}
+      aria-label={`${pagina.grupos.map((g) => g.categoria.data.nome).join(' e ')}, página ${pagina.num} de ${pagina.total}`}
     >
       {pagina.grupos.map((g, gi) => (
         <section class={gi === 0 ? 'grupo' : 'grupo outro'}>
           <header class="topo">
             <div>
               <h3 class="titulo">
-                <em>{g.categoria}.</em>
+                <em>{g.categoria.data.nome}.</em>
               </h3>
               {g.continuacao && <p class="sub">continuação</p>}
             </div>
-            {gi === 0 && adesivos[g.categoria] && (
+            {gi === 0 && desenhoDe(g.categoria) && (
               <img
                 class="adesivo"
-                src={adesivos[g.categoria].src}
-                width={adesivos[g.categoria].w}
-                height={adesivos[g.categoria].w}
+                src={desenhoDe(g.categoria)!.src}
+                width={desenhoDe(g.categoria)!.w}
+                height={desenhoDe(g.categoria)!.w}
                 alt=""
                 loading="lazy"
               />
@@ -83,13 +75,18 @@ const adesivos: Record<string, { src: string; w: number }> = {
           <ul class="lista">
             {g.itens.map((p) => (
               <li class="item">
-                <div class="foto">
-                  {p.data.foto ? (
-                    <Image src={p.data.foto} width={112} height={112} alt="" loading="lazy" />
-                  ) : (
-                    <Placeholder categoria={p.data.categoria} seed={semente(p.data.nome)} />
-                  )}
-                </div>
+                {fotosDe(p).length > 0 ? (
+                  <button type="button" class="foto" data-ampliar={p.id} aria-label={`Ampliar foto de ${p.data.nome}`}>
+                    <Image src={fotosDe(p)[0]} width={160} height={160} alt="" loading="lazy" />
+                    <svg class="lupa" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 20 20" />
+                    </svg>
+                  </button>
+                ) : (
+                  <div class="foto">
+                    <Placeholder cor={g.categoria.data.cor} seed={semente(p.data.nome)} />
+                  </div>
+                )}
                 <div class="corpo">
                   <h4 class="nome">
                     {p.data.nome}
@@ -97,22 +94,15 @@ const adesivos: Record<string, { src: string; w: number }> = {
                   </h4>
                   {p.data.descricao && <p class="desc">{p.data.descricao}</p>}
                   <p class="preco">
-                    {!p.data.disponivel ? (
-                      'Indisponível no momento'
-                    ) : p.data.precoGrande !== undefined ? (
-                      <>
-                        <span class="tam">10 fatias: {precoFormatado(p.data.preco)}</span>
-                        <span class="tam">20 fatias: {precoFormatado(p.data.precoGrande)}</span>
-                      </>
-                    ) : (
-                      precoFormatado(p.data.preco, p.data.aPartirDe, p.data.unidade)
-                    )}
+                    {linhasDePreco(p).map((l) => (
+                      <span class={p.data.tamanhos.length > 0 ? 'tam' : undefined}>{l}</span>
+                    ))}
                   </p>
                 </div>
                 {p.data.disponivel && (
                   <a
                     class="mais"
-                    href={linkWhatsApp(site.whatsapp, mensagem(p.data.nome, p.data.precoGrande !== undefined))}
+                    href={linkPedido(p)}
                     target="_blank"
                     rel="noopener"
                     aria-label={`Pedir ${p.data.nome} pelo WhatsApp`}
@@ -143,9 +133,9 @@ const adesivos: Record<string, { src: string; w: number }> = {
         <img class="selo s2" src="/marca/adesivos/volte-sempre.svg" width="130" height="130" alt="" loading="lazy" />
       </div>
       <h3 class="titulo-fim">
-        Vamos <em>conversar?</em>
+        <Titulo texto={textos.fimCardapio.titulo} />
       </h3>
-      <p>Conte para quem é o doce, a data e o tamanho. O resto a gente combina pelo WhatsApp.</p>
+      <p>{textos.fimCardapio.texto}</p>
       <div class="acoes">
         <a class="btn btn-primario" href={wa} target="_blank" rel="noopener">
           Chamar no WhatsApp
@@ -278,7 +268,7 @@ const adesivos: Record<string, { src: string; w: number }> = {
 
   .item {
     display: grid;
-    grid-template-columns: 56px minmax(0, 1fr) 44px;
+    grid-template-columns: 68px minmax(0, 1fr) 44px;
     gap: 12px;
     align-items: center;
     padding-block: 12px;
@@ -288,8 +278,12 @@ const adesivos: Record<string, { src: string; w: number }> = {
     border-bottom: 0;
   }
   .foto {
-    width: 56px;
-    height: 56px;
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    width: 68px;
+    height: 68px;
     border-radius: 14px;
     overflow: hidden;
     background: var(--lavanda);
@@ -298,6 +292,29 @@ const adesivos: Record<string, { src: string; w: number }> = {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  button.foto {
+    cursor: zoom-in;
+  }
+  .foto :global(img) {
+    transition: scale 0.2s;
+  }
+  button.foto:hover :global(img) {
+    scale: 1.06;
+  }
+  .lupa {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 22px;
+    height: 22px;
+    padding: 4px;
+    border-radius: 50%;
+    background: var(--nata);
+    fill: none;
+    stroke: var(--ameixa);
+    stroke-width: 3;
+    stroke-linecap: round;
   }
   .corpo {
     display: grid;
@@ -386,13 +403,13 @@ const adesivos: Record<string, { src: string; w: number }> = {
       margin-bottom: 0;
     }
     .item {
-      grid-template-columns: 48px minmax(0, 1fr) 44px;
+      grid-template-columns: 60px minmax(0, 1fr) 44px;
       gap: 10px;
       padding-block: 8px;
     }
     .foto {
-      width: 48px;
-      height: 48px;
+      width: 60px;
+      height: 60px;
       border-radius: 12px;
     }
     .desc {
@@ -434,7 +451,7 @@ const adesivos: Record<string, { src: string; w: number }> = {
   .titulo-fim {
     font-size: 2.4rem;
   }
-  .titulo-fim em {
+  .titulo-fim :global(em) {
     color: var(--morango);
   }
   .acoes {

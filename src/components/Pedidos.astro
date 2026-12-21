@@ -1,34 +1,30 @@
 ---
 import site from '../data/site.json';
+import textos from '../data/textos.json';
+import Titulo from './Titulo.astro';
 ---
 
 <section class="secao pedidos" id="como-encomendar">
   <div class="container">
-    <h2>Como <em>encomendar.</em></h2>
+    <h2><Titulo texto={textos.encomendar.titulo} /></h2>
 
     <ol class="passos">
-      <li>
-        <span class="num" aria-hidden="true">1</span>
-        <h3>Escolha no cardápio</h3>
-        <p>Veja os itens e toque no + para abrir a conversa com o produto já escolhido.</p>
-      </li>
-      <li>
-        <span class="num" aria-hidden="true">2</span>
-        <h3>Conte o que precisa</h3>
-        <p>Mande a data, a quantidade e se prefere receber em casa ou retirar.</p>
-      </li>
-      <li>
-        <span class="num" aria-hidden="true">3</span>
-        <h3>Confirme e receba</h3>
-        <p>Combinamos valor e pagamento. O pedido chega ou fica pronto no dia marcado.</p>
-      </li>
+      {
+        textos.encomendar.passos.map((p, i) => (
+          <li>
+            <span class="num" aria-hidden="true">{i + 1}</span>
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+          </li>
+        ))
+      }
     </ol>
   </div>
 </section>
 
 <section class="entrega" id="entrega-e-retirada">
   <div class="container">
-    <h2>Entrega e <em>retirada.</em></h2>
+    <h2><Titulo texto={textos.entrega.titulo} /></h2>
 
     <div class="paineis">
       <div class="painel entregar">
@@ -47,7 +43,7 @@ import site from '../data/site.json';
   .pedidos {
     padding-bottom: clamp(48px, 7vw, 80px);
   }
-  em {
+  h2 :global(em) {
     color: var(--morango);
   }
   .passos {
@@ -118,7 +114,7 @@ import site from '../data/site.json';
 
   @media (min-width: 800px) {
     .passos {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 48px;
     }
     .paineis {

@@ -1,9 +1,12 @@
 ---
 nome: Persa (Rafaello)
-categoria: Bolos
+categoria: bolos
 descricao: Pão de ló tradicional recheado com ganache de chocolate branco, amêndoas tostadas e coco ralado. Decorado com coco ralado e bombons Rafaello.
-preco: 190
-precoGrande: 290
+tamanhos:
+  - nome: 10 fatias
+    preco: 190
+  - nome: 20 fatias
+    preco: 290
 aPartirDe: false
 unidade: ''
 foto: ../../assets/produtos/bolo-persa.png

@@ -1,0 +1,10 @@
+---
+// Título editável no painel: o trecho entre *asteriscos* ganha a letra de destaque da marca.
+interface Props {
+  texto: string;
+}
+
+const partes = Astro.props.texto.split(/\*([^*]+)\*/);
+---
+
+{partes.map((p, i) => (i % 2 === 1 ? <em>{p}</em> : p))}

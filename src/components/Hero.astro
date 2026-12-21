@@ -1,5 +1,7 @@
 ---
 import site from '../data/site.json';
+import textos from '../data/textos.json';
+import Titulo from './Titulo.astro';
 import Burst from './Burst.astro';
 import { linkWhatsApp } from '../lib/util';
 
@@ -19,9 +21,9 @@ const wa = linkWhatsApp(site.whatsapp, 'Olá, Boebel Bakery! Quero fazer uma enc
 
   <div class="container grade">
     <div class="texto">
-      <h1>Amor é deixar <em>a fatia maior</em> pra você.</h1>
+      <h1><Titulo texto={textos.inicio.titulo} /></h1>
       <p class="lead">
-        Bolos, tortas, cookies e pães feitos com carinho, só por encomenda. {site.regiao}.
+        {textos.inicio.texto} {site.regiao}.
       </p>
       <div class="acoes">
         <a class="btn btn-primario" href={wa} target="_blank" rel="noopener">Chamar no WhatsApp</a>

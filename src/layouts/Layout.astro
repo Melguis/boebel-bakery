@@ -7,11 +7,14 @@ import site from '../data/site.json';
 interface Props {
   titulo?: string;
   descricao?: string;
+  /** Destino do link "Pular para..." (teclado e leitor de tela) */
+  pular?: { href: string; texto: string };
 }
 
 const {
   titulo = 'Boebel Bakery: bolos, tortas, cookies e pães por encomenda em Brasília',
   descricao = 'Bolos, tortas, cookies e pães artesanais feitos por encomenda em Brasília/DF e entorno. Veja o cardápio e peça pelo WhatsApp.',
+  pular = { href: '#cardapio', texto: 'Pular para o cardápio' },
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -55,7 +58,7 @@ const dadosEstruturados = {
     </script>
   </head>
   <body id="topo">
-    <a class="pular" href="#cardapio">Pular para o cardápio</a>
+    <a class="pular" href={pular.href}>{pular.texto}</a>
     <slot />
 
     <button class="pausar" type="button" aria-pressed="false" data-pausar>Pausar animações</button>

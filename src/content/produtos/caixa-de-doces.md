@@ -1,7 +1,7 @@
 ---
 exemplo: true
 nome: Caixa de doces sortidos
-categoria: Doces
+categoria: doces
 descricao: Seleção de doces da semana para presentear.
 preco: 60
 aPartirDe: true

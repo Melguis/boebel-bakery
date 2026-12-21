@@ -7,6 +7,7 @@ import Pedidos from '../components/Pedidos.astro';
 import Historia from '../components/Historia.astro';
 import Adesivos from '../components/Adesivos.astro';
 import Rodape from '../components/Rodape.astro';
+import textos from '../data/textos.json';
 ---
 
 <Layout>
@@ -15,8 +16,8 @@ import Rodape from '../components/Rodape.astro';
     <Hero />
     <Cardapio />
     <Pedidos />
-    <Historia />
-    <Adesivos />
+    {textos.historia.mostrar && <Historia />}
+    {textos.adesivos.mostrar && <Adesivos />}
   </main>
   <Rodape />
 </Layout>
