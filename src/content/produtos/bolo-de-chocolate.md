@@ -1,7 +1,13 @@
 ---
+ordem: 11
 nome: Gato laranja (chocolate com laranja)
 categoria: bolos-alcoolicos
-descricao: Pão de ló de chocolate molhado com licor de laranja e recheado com mousse de chocolate meio amargo, laranja cristalizada e raspas frescas. Finalizado com rodelas de laranja desidratada. CONTÉM ÁLCOOL.
+mostrar: true
+disponivel: true
+descricao: Pão de ló de chocolate molhado com licor de laranja e recheado com ganache de chocolate meio amargo, laranja cristalizada e raspas frescas. Finalizado com rodelas de laranja desidratada. CONTÉM ÁLCOOL.
+foto: ../../assets/produtos/Screenshot 2026-12-19 165438.png
+fotos: []
+preco: null
 tamanhos:
   - nome: 10 fatias
     preco: 205
@@ -9,9 +15,5 @@ tamanhos:
     preco: 320
 aPartirDe: false
 unidade: ''
-foto: ../../assets/produtos/Screenshot 2026-12-19 165438.png
-disponivel: true
-mostrar: true
-ordem: 11
 exemplo: false
 ---
